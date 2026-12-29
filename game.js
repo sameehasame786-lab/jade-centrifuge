@@ -473,7 +473,7 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const labelX = CENTER + collector.radius;
+      const labelX = CENTER - collector.radius;
       ctx.fillStyle = "#13231b";
       ctx.strokeStyle = collector.color;
       ctx.lineWidth = 1.5;
