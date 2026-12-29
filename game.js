@@ -1319,7 +1319,7 @@
   }
 
   function endPointerDrag(event) {
-    if (pointerDrag && !pointerDrag.moved && state === "playing") {
+    if (event && pointerDrag && !pointerDrag.moved && state === "playing") {
       selectOreAtPoint(event.clientX, event.clientY);
     }
     pointerDrag = null;
