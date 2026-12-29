@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101714">
+    <meta name="description" content="Dodge the spinning shards, collect jade, and survive the centrifuge.">
+    <title>Jade Centrifuge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="Jade Centrifuge home">
+          <span class="brand-gem" aria-hidden="true"></span>
+          <span>JADE<span class="wordmark-light"> / </span>CENTRIFUGE</span>
+        </a>
+        <div class="top-note"><span class="live-dot"></span> REACTOR ONLINE</div>
+      </header>
+
+      <section class="game-layout" aria-label="Jade Centrifuge game">
+        <aside class="side-panel left-panel">
+          <div class="eyebrow">FIELD REPORT <span>01 — 04</span></div>
+          <h1>Keep your<br>orbit.</h1>
+          <p class="intro">The core is unstable. Stay in motion, slip past the debris, and gather the fragments before the chamber spins out.</p>
+          <div class="rule"></div>
+          <div class="stat-label">RUN SCORE</div>
+          <div class="score-number" id="score">0000</div>
+          <div class="stat-row"><span>FRAGMENTS</span><strong id="fragments">00</strong></div>
+          <div class="stat-row"><span>BEST RUN</span><strong id="best">0000</strong></div>
+          <div class="score-bar"><span id="score-bar"></span></div>
+          <div class="bar-caption"><span>FIELD STABILITY</span><span id="stability">100%</span></div>
+        </aside>
+
+        <div class="stage-wrap">
+          <div class="stage-topline"><span>CONTAINMENT CHAMBER <i>///</i> 07</span><span id="clock">00:00</span></div>
+          <div class="stage">
+            <canvas id="game" aria-label="Top-down game arena. Use arrow keys or WASD to move."></canvas>
+            <div class="screen" id="screen">
+              <div class="screen-card">
+                <div class="screen-kicker"><span class="live-dot"></span> CORE TEMPERATURE RISING</div>
+                <h2 id="screen-title">A little<br><em>centrifugal</em><br>force.</h2>
+                <p id="screen-copy">Pilot the jade core through a storm of spinning fragments. How long can you hold your orbit?</p>
+                <button id="start-button" type="button">INITIALIZE RUN <span aria-hidden="true">↗</span></button>
+                <div class="key-hint">PRESS <kbd>ENTER</kbd> TO BEGIN</div>
+              </div>
+              <div class="screen-corner">JADE<br>INDUSTRIES <span>®</span></div>
+            </div>
+            <div class="game-toast" id="toast" aria-live="polite"></div>
+            <button class="pause-button" id="pause-button" type="button" aria-label="Pause game" title="Pause (P)">Ⅱ</button>
+          </div>
+          <div class="stage-footer">
+            <span><b class="footer-dot"></b> <span id="status">AWAITING PILOT</span></span>
+            <span>SECTOR <b>04</b> <span class="footer-divider">/</span> 09</span>
+          </div>
+        </div>
+
+        <aside class="side-panel right-panel">
+          <div class="eyebrow">PILOT MANUAL</div>
+          <div class="instruction">
+            <div class="instruction-icon move-icon" aria-hidden="true"><span>⌘</span></div>
+            <div><h3>Move</h3><p>W A S D <span>or</span> arrow keys</p></div>
+          </div>
+          <div class="instruction">
+            <div class="instruction-icon collect-icon" aria-hidden="true">✳</div>
+            <div><h3>Collect</h3><p>Catch jade fragments<br>for bonus points</p></div>
+          </div>
+          <div class="instruction">
+            <div class="instruction-icon avoid-icon" aria-hidden="true">↗</div>
+            <div><h3>Stay sharp</h3><p>Don't touch the<br>copper orbiters</p></div>
+          </div>
+          <div class="right-bottom">
+            <div class="eyebrow">SYSTEMS CHECK</div>
+            <div class="system-row"><span>GYRO ARRAY</span><span class="system-ok">● NOMINAL</span></div>
+            <div class="system-row"><span>CORE OUTPUT</span><span class="system-ok">● 98.4%</span></div>
+            <button class="sound-toggle" id="sound-button" type="button" aria-pressed="false"><span>♫</span> SOUND <b id="sound-state">OFF</b></button>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="bottom-bar">
+        <span>AN EXPERIMENT IN STAYING ALIVE.</span>
+        <span>BUILT FOR THE BRAVE <span class="footer-heart">✳</span></span>
+      </footer>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
