@@ -328,8 +328,8 @@
     stability = Math.max(0, stability - dt * .34);
     player.invulnerable = Math.max(0, player.invulnerable - dt);
 
-    let ax = (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
-    let ay = (keys.has("ArrowDown") || keys.has("s") ? 1 : 0) - (keys.has("ArrowUp") || keys.has("w") ? 1 : 0);
+    let ax = (keys.has("arrowright") ? 1 : 0) - (keys.has("arrowleft") ? 1 : 0);
+    let ay = (keys.has("arrowdown") || keys.has("s") ? 1 : 0) - (keys.has("arrowup") || keys.has("w") ? 1 : 0);
     const rotateInput = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
     const keySpinInput = (keys.has("e") ? 1 : 0) - (keys.has("q") ? 1 : 0);
     const spinInput = keySpinInput || (pointerDrag ? pointerSpinDirection : 0);
