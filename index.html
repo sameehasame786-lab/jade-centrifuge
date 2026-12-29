@@ -38,7 +38,7 @@
         <div class="stage-wrap">
           <div class="stage-topline"><span>CONTAINMENT CHAMBER <i>///</i> 07</span><span id="clock">00:00</span></div>
           <div class="stage">
-            <canvas id="game" aria-label="Top-down game arena. Use arrow keys or WASD to move."></canvas>
+            <canvas id="game" aria-label="Game arena. Move with arrow keys or W and S. Rotate the centrifuge with A and D, spin the drums with Q and E, or drag with the mouse."></canvas>
             <div class="screen" id="screen">
               <div class="screen-card">
                 <div class="screen-kicker"><span class="live-dot"></span> CORE TEMPERATURE RISING</div>
@@ -62,7 +62,7 @@
           <div class="eyebrow">PILOT MANUAL</div>
           <div class="instruction">
             <div class="instruction-icon move-icon" aria-hidden="true"><span>⌘</span></div>
-            <div><h3>Move</h3><p>W A S D <span>or</span> arrow keys</p></div>
+            <div><h3>Move</h3><p>Arrow keys <span>or</span> W / S</p></div>
           </div>
           <div class="instruction">
             <div class="instruction-icon collect-icon" aria-hidden="true">✳</div>
@@ -75,6 +75,11 @@
           <div class="ore-legend" aria-label="Ore effects">
             <div><b class="ore-positive">+</b><span>ORE</span><small>Bonus + restores stability</small></div>
             <div><b class="ore-negative">−</b><span>ORE</span><small>Hit drains stability</small></div>
+          </div>
+          <div class="drum-controls" aria-label="Centrifuge controls">
+            <div><span class="control-keys"><kbd>A</kbd><kbd>D</kbd></span><span>Rotate left / right</span></div>
+            <div><span class="control-keys"><kbd>Q</kbd><kbd>E</kbd></span><span>Spin the drums</span></div>
+            <div><span class="mouse-control" aria-hidden="true">↔</span><span>Drag horizontally to rotate, vertically to spin</span></div>
           </div>
           <div class="right-bottom">
             <div class="eyebrow">SYSTEMS CHECK</div>

@@ -35,6 +35,9 @@
   let shards = [];
   let ores = [];
   let particles = [];
+  let rotorControl = 0;
+  let drumSpinControl = 0;
+  let pointerDrag = null;
   let state = "ready";
   let elapsed = 0;
   let score = 0;
@@ -79,6 +82,9 @@
     shards = [];
     ores = [];
     particles = [];
+    rotorControl = 0;
+    drumSpinControl = 0;
+    pointerDrag = null;
     player.x = CENTER + 138;
     player.y = CENTER;
     player.vx = 0;
@@ -230,8 +236,12 @@
     stability = Math.max(0, stability - dt * .34);
     player.invulnerable = Math.max(0, player.invulnerable - dt);
 
-    let ax = (keys.has("ArrowRight") || keys.has("d") ? 1 : 0) - (keys.has("ArrowLeft") || keys.has("a") ? 1 : 0);
+    let ax = (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
     let ay = (keys.has("ArrowDown") || keys.has("s") ? 1 : 0) - (keys.has("ArrowUp") || keys.has("w") ? 1 : 0);
+    const rotateInput = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
+    const spinInput = (keys.has("e") ? 1 : 0) - (keys.has("q") ? 1 : 0);
+    rotorControl += rotateInput * dt * 2.2;
+    drumSpinControl += spinInput * dt * 2.8;
     const inputLength = Math.hypot(ax, ay) || 1;
     ax /= inputLength;
     ay /= inputLength;
@@ -801,7 +811,7 @@
   }
 
   function drawCore() {
-    const orbit = visualTime * .52;
+    const orbit = visualTime * .52 + rotorControl;
     const nodeRadius = 69;
     const nodes = [0, 1].map(index => {
       const angle = orbit + index * Math.PI;
@@ -881,7 +891,7 @@
     ctx.restore();
 
     for (const node of nodes) {
-      const spin = visualTime * (node.index === 0 ? 1.65 : -1.35);
+      const spin = visualTime * (node.index === 0 ? 1.65 : -1.35) + drumSpinControl;
       drawDensityDrum(node.x, node.y, spin);
       drawJadeNode(node.x, node.y, node.index);
     }
@@ -1161,6 +1171,11 @@
     ctx.restore();
   }
 
+  function endPointerDrag() {
+    pointerDrag = null;
+    canvas.parentElement.classList.remove("dragging");
+  }
+
   function drawTicks() {
     for (let i = 0; i < 48; i++) {
       const angle = i * Math.PI / 24;
@@ -1207,6 +1222,26 @@
   window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
   window.addEventListener("blur", () => keys.clear());
   window.addEventListener("resize", resize);
+  canvas.addEventListener("pointerdown", event => {
+    if (state !== "playing") return;
+    pointerDrag = { x: event.clientX, y: event.clientY };
+    canvas.parentElement.classList.add("dragging");
+    canvas.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!pointerDrag || state !== "playing") return;
+    const dx = event.clientX - pointerDrag.x;
+    const dy = event.clientY - pointerDrag.y;
+    rotorControl += dx * .012;
+    drumSpinControl += dy * .012;
+    pointerDrag.x = event.clientX;
+    pointerDrag.y = event.clientY;
+    event.preventDefault();
+  });
+  canvas.addEventListener("pointerup", endPointerDrag);
+  canvas.addEventListener("pointercancel", endPointerDrag);
+  canvas.addEventListener("lostpointercapture", endPointerDrag);
 
   resize();
   draw();

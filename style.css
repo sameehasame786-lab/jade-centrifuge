@@ -134,7 +134,8 @@ button { font: inherit; }
   background: #111a15;
   box-shadow: 0 0 0 8px rgba(169, 201, 168, .018), 0 24px 80px rgba(0, 0, 0, .3);
 }
-canvas { width: 100%; height: 100%; display: block; }
+canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.stage.dragging canvas { cursor: grabbing; }
 .stage-footer { height: 36px; font-size: 8px; }
 .stage-footer b { color: #c0d2b9; font-weight: 400; }
 .footer-divider { padding: 0 5px; color: #4b574e; }
@@ -218,6 +219,11 @@ kbd { padding: 3px 5px; border: 1px solid #435047; color: #d0d9ce; background: #
 .ore-negative { color: #e5a078; background: rgba(220, 125, 83, .12); }
 .ore-legend span { color: #a7b3a9; font-family: "DM Mono", monospace; font-size: 8px; letter-spacing: .08em; }
 .ore-legend small { color: #748077; font-size: 8px; }
+.drum-controls { margin-top: 12px; display: grid; gap: 8px; }
+.drum-controls > div { display: grid; grid-template-columns: 39px 1fr; align-items: center; gap: 9px; color: #87948a; font-size: 8px; line-height: 1.5; }
+.control-keys { display: flex; gap: 3px; }
+.control-keys kbd { min-width: 16px; padding: 2px 4px; color: #c9d4c8; text-align: center; }
+.mouse-control { width: 36px; color: var(--green); font-size: 17px; text-align: center; }
 .instruction p span { color: #b2bdb2; }
 .right-bottom { margin-top: auto; padding-top: 22px; border-top: 1px solid var(--line); }
 .system-row { display: flex; justify-content: space-between; margin-top: 16px; color: #78847b; font-size: 8px; }
