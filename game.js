@@ -8,6 +8,7 @@
   const pauseButton = document.querySelector("#pause-button");
   const scoreElement = document.querySelector("#score");
   const fragmentsElement = document.querySelector("#fragments");
+  const livesElement = document.querySelector("#lives");
   const bestElement = document.querySelector("#best");
   const stabilityElement = document.querySelector("#stability");
   const scoreBar = document.querySelector("#score-bar");
@@ -38,6 +39,7 @@
   let shards = [];
   let ores = [];
   let connections = [];
+  let bridges = [];
   let selectedOre = null;
   let particles = [];
   let rotorControl = 0;
@@ -50,6 +52,7 @@
   let score = 0;
   let oreBonus = 0;
   let fragments = 0;
+  let lives = 3;
   let stability = 100;
   let spawnTimer = 0;
   let shardTimer = 0;
@@ -81,6 +84,7 @@
     score = 0;
     oreBonus = 0;
     fragments = 0;
+    lives = 3;
     stability = 100;
     spawnTimer = 0.8;
     shardTimer = 1.2;
@@ -89,6 +93,7 @@
     shards = [];
     ores = [];
     connections = [];
+    bridges = [];
     selectedOre = null;
     particles = [];
     rotorControl = 0;
@@ -160,8 +165,10 @@
   }
 
   function updateHud() {
+    score = fragments * 100 + oreBonus;
     scoreElement.textContent = pad(score);
     fragmentsElement.textContent = String(fragments).padStart(2, "0");
+    livesElement.textContent = String(lives).padStart(2, "0");
     stabilityElement.textContent = `${Math.ceil(stability)}%`;
     scoreBar.style.width = `${Math.max(0, stability)}%`;
     clockElement.textContent = formatTime(elapsed);
@@ -285,6 +292,11 @@
     else connection.sortedB = true;
     if (!connection.sortedA || !connection.sortedB) return false;
 
+    bridges.push({
+      a: { x: connection.a.x, y: connection.a.y },
+      b: { x: connection.b.x, y: connection.b.y },
+      phase: visualTime
+    });
     connection.a.linked = false;
     connection.b.linked = false;
     connections.splice(index, 1);
@@ -312,7 +324,7 @@
   function update(dt) {
     elapsed += dt;
     visualTime += dt;
-    score = Math.floor(elapsed * 10) + fragments * 100 + oreBonus;
+    score = fragments * 100 + oreBonus;
     stability = Math.max(0, stability - dt * .34);
     player.invulnerable = Math.max(0, player.invulnerable - dt);
 
@@ -406,6 +418,14 @@
     ores = ores.filter(ore => {
       ore.rotation += dt * (ore.positive ? .55 : -.48);
       ore.pulse += dt * 2;
+      if (!ore.positive && Math.hypot(player.x - ore.x, player.y - ore.y) < player.radius + 14) {
+        recordOreSort(ore, false);
+        lives = Math.max(0, lives - 1);
+        burst(ore.x, ore.y, "#ef826c", 14);
+        playTone(125, .18, "sawtooth");
+        showToast("RED ORE — LIFE LOST");
+        return false;
+      }
       const requiredDirection = ore.positive ? 1 : -1;
       const routeMatchingOre = !selectedOre && drumDirection === requiredDirection;
       if (drumDirection !== 0 && (selectedOre === ore || routeMatchingOre)) {
@@ -415,19 +435,27 @@
           : (ore.positive ? NEGATIVE_RING_RADIUS : POSITIVE_RING_RADIUS);
         ore.angle += drumDirection * dt * .42;
         ore.radius += (targetRadius - ore.radius) * Math.min(1, dt * 2.8);
+        ore.x = CENTER + Math.cos(ore.angle) * ore.radius;
+        ore.y = CENTER + Math.sin(ore.angle) * ore.radius;
         if (Math.abs(targetRadius - ore.radius) < 2.5) {
           const color = correctRing ? (ore.positive ? "#7ce6aa" : "#e4a071") : "#ef826c";
           burst(ore.x, ore.y, color, 14);
           const completedPair = recordOreSort(ore, correctRing);
           if (correctRing) {
-            oreBonus += ore.positive ? 150 : 220;
+            if (ore.positive) oreBonus += 100;
             if (ore.positive) stability = Math.min(100, stability + 12);
             playTone(ore.positive ? 680 : 510, .14);
             showToast(completedPair ? "POLARITY PAIR SORTED — +300" : ore.positive ? "+ORE — GREEN RING" : "−ORE — COPPER RING");
           } else {
-            stability = Math.max(0, stability - 16);
-            playTone(145, .15, "triangle");
-            showToast("WRONG RING — ORE LOST");
+            if (ore.positive) {
+              stability = Math.max(0, stability - 16);
+              playTone(145, .15, "triangle");
+              showToast("WRONG RING — STABILITY LOST");
+            } else {
+              lives = Math.max(0, lives - 1);
+              playTone(125, .18, "sawtooth");
+              showToast("RED ORE — LIFE LOST");
+            }
           }
           return false;
         }
@@ -436,7 +464,7 @@
       ore.y = CENTER + Math.sin(ore.angle) * ore.radius;
       return true;
     });
-    if (stability <= 0) {
+    if (stability <= 0 || lives <= 0) {
       updateHud();
       finish();
       return;
@@ -508,6 +536,7 @@
     ctx.arc(CENTER, CENTER, 76, 0, Math.PI * 2);
     ctx.fill();
     drawCollectorRings();
+    drawBridges();
     drawCore();
     drawConnections();
 
@@ -568,7 +597,6 @@
 
   function drawConnections() {
     for (const connection of connections) {
-      if (!ores.includes(connection.a) || !ores.includes(connection.b)) continue;
       const gradient = ctx.createLinearGradient(connection.a.x, connection.a.y, connection.b.x, connection.b.y);
       gradient.addColorStop(0, "rgba(102, 229, 164, .88)");
       gradient.addColorStop(1, "rgba(225, 148, 105, .88)");
@@ -582,6 +610,42 @@
       ctx.lineTo(connection.b.x, connection.b.y);
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.restore();
+    }
+  }
+
+  function drawBridges() {
+    for (const bridge of bridges) {
+      const gradient = ctx.createLinearGradient(bridge.a.x, bridge.a.y, bridge.b.x, bridge.b.y);
+      gradient.addColorStop(0, "#75efad");
+      gradient.addColorStop(.5, "#d4f1b1");
+      gradient.addColorStop(1, "#e29c72");
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.globalAlpha = .3 + (Math.sin(visualTime * 2 + bridge.phase) + 1) * .1;
+      ctx.strokeStyle = "#78edb0";
+      ctx.lineWidth = 13;
+      ctx.shadowColor = "#81edb5";
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(bridge.a.x, bridge.a.y);
+      ctx.lineTo(bridge.b.x, bridge.b.y);
+      ctx.stroke();
+      ctx.globalAlpha = .94;
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(bridge.a.x, bridge.a.y);
+      ctx.lineTo(bridge.b.x, bridge.b.y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#d8f6c2";
+      for (const point of [bridge.a, bridge.b]) {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
   }

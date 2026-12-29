@@ -116,6 +116,7 @@ button { font: inherit; }
 .score-number { margin: 8px 0 19px; color: var(--green); font-size: 42px; letter-spacing: -.07em; font-weight: 500; }
 .stat-row { display: flex; justify-content: space-between; padding: 10px 0; color: #8d9990; border-top: 1px solid rgba(195, 216, 199, .08); }
 .stat-row strong { color: #d4dfd5; font-weight: 400; }
+.lives-row strong { color: #e5a078; }
 .score-bar { height: 2px; margin-top: 17px; background: #29332c; overflow: hidden; }
 .score-bar span { height: 100%; width: 100%; display: block; background: linear-gradient(90deg, #51d39d, #b6e769); transition: width .25s ease; }
 .bar-caption { display: flex; justify-content: space-between; margin-top: 9px; color: #69756d; font-size: 8px; }

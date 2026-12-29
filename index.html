@@ -30,6 +30,7 @@
           <div class="stat-label">RUN SCORE</div>
           <div class="score-number" id="score">0000</div>
           <div class="stat-row"><span>FRAGMENTS</span><strong id="fragments">00</strong></div>
+          <div class="stat-row lives-row"><span>LIVES</span><strong id="lives">03</strong></div>
           <div class="stat-row"><span>BEST RUN</span><strong id="best">0000</strong></div>
           <div class="score-bar"><span id="score-bar"></span></div>
           <div class="bar-caption"><span>FIELD STABILITY</span><span id="stability">100%</span></div>
@@ -43,7 +44,7 @@
               <div class="screen-card">
                 <div class="screen-kicker"><span class="live-dot"></span> CORE TEMPERATURE RISING</div>
                 <h2 id="screen-title">A little<br><em>centrifugal</em><br>force.</h2>
-                <p id="screen-copy">Pilot the jade core, spin each ore into its matching ring, and link opposite charges for a sorting bonus.</p>
+                <p id="screen-copy">Pilot the jade core, score 100 for each green jade block, and link opposite charges to build glowing bridges. Avoid red ore — each hit costs a life.</p>
                 <button id="start-button" type="button">INITIALIZE RUN <span aria-hidden="true">↗</span></button>
                 <div class="key-hint">PRESS <kbd>ENTER</kbd> TO BEGIN</div>
               </div>
@@ -73,14 +74,14 @@
             <div><h3>Stay sharp</h3><p>Don't touch the<br>copper orbiters</p></div>
           </div>
           <div class="ore-legend" aria-label="Ore effects">
-            <div><b class="ore-positive">+</b><span>ORE</span><small>Route to green inner ring</small></div>
-            <div><b class="ore-negative">−</b><span>ORE</span><small>Route to copper outer ring</small></div>
+            <div><b class="ore-positive">+</b><span>JADE</span><small>Green collector: +100 points</small></div>
+            <div><b class="ore-negative">−</b><span>ORE</span><small>Red ore contact: −1 life</small></div>
           </div>
           <div class="drum-controls" aria-label="Centrifuge controls">
             <div><span class="control-keys"><kbd>A</kbd><kbd>D</kbd></span><span>Rotate left / right</span></div>
             <div><span class="control-keys"><kbd>Q</kbd><kbd>E</kbd></span><span>Q routes − / E routes +</span></div>
             <div><span class="mouse-control" aria-hidden="true">↕</span><span>Drag vertically to spin; click ores to link</span></div>
-            <small class="sorting-warning">Click an ore to target it. Opposite linked pairs earn +300; wrong-ring routes cost stability.</small>
+            <small class="sorting-warning">Click two opposite ores to link a stable glowing bridge. Same signs are blocked.</small>
           </div>
           <div class="right-bottom">
             <div class="eyebrow">SYSTEMS CHECK</div>
