@@ -129,7 +129,6 @@ button { font: inherit; }
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  max-height: min(64vh, 620px);
   overflow: hidden;
   border: 1px solid rgba(160, 194, 164, .22);
   background: #111a15;
@@ -226,14 +225,12 @@ kbd { padding: 3px 5px; border: 1px solid #435047; color: #d0d9ce; background: #
 
 @media (min-height: 900px) {
   .game-layout { padding-top: 68px; padding-bottom: 60px; }
-  .stage { max-height: min(67vh, 680px); }
 }
 
 @media (max-width: 980px) {
   .game-shell { width: min(800px, calc(100% - 48px)); }
   .game-layout { grid-template-columns: minmax(145px, 190px) minmax(350px, 1fr); gap: 28px; }
   .right-panel { display: none; }
-  .stage { max-height: 68vh; }
 }
 
 @media (max-width: 620px) {
