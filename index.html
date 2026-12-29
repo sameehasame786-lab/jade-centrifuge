@@ -23,7 +23,7 @@
 
       <section class="game-layout" aria-label="Jade Centrifuge game">
         <aside class="side-panel left-panel">
-          <div class="eyebrow">FIELD REPORT <span>01 — 04</span></div>
+          <div class="eyebrow">FIELD REPORT <span>LEVEL 1 · EASY</span></div>
           <h1>Keep your<br>orbit.</h1>
           <p class="intro">The core is unstable. Stay in motion, slip past the debris, and gather the fragments before the chamber spins out.</p>
           <div class="rule"></div>
@@ -39,12 +39,19 @@
         <div class="stage-wrap">
           <div class="stage-topline"><span>CONTAINMENT CHAMBER <i>///</i> 07</span><span id="clock">00:00</span></div>
           <div class="stage">
-            <canvas id="game" aria-label="Game arena. Move with arrow keys or W and S. Rotate the centrifuge with A and D. Press E to route positive ore to the green ring, Q for negative ore to the copper ring, drag vertically to spin, and click two ore blocks to connect opposite polarities."></canvas>
+            <canvas id="game" aria-label="Level 1 game arena. No moving counterweights. Move with arrow keys or W and S. Rotate with A and D. Spin plus ore with E, minus ore with Q. Click opposite ore blocks to connect them."></canvas>
             <div class="screen" id="screen">
               <div class="screen-card">
                 <div class="screen-kicker"><span class="live-dot"></span> CORE TEMPERATURE RISING</div>
-                <h2 id="screen-title">A little<br><em>centrifugal</em><br>force.</h2>
-                <p id="screen-copy">Pilot the jade core, score 100 for each green jade block, and link opposite charges to build glowing bridges. Avoid red ore — each hit costs a life.</p>
+                <h2 id="screen-title">LEVEL 1<br><em>First spin.</em></h2>
+                <p id="screen-copy">Easy mode · no moving counterweights. Take your time learning the drums.</p>
+                <div class="level-instructions" aria-label="Level 1 instructions">
+                  <div><kbd>ARROWS</kbd><span>Move · W / S also move</span></div>
+                  <div><kbd>A / D</kbd><span>Rotate the centrifuge</span></div>
+                  <div><kbd>E / Q</kbd><span>Sort + / − ore into its ring</span></div>
+                  <div><kbd>CLICK</kbd><span>Link opposite signs for a stable bridge</span></div>
+                  <div><kbd>RED ORE</kbd><span>A hit costs one life</span></div>
+                </div>
                 <button id="start-button" type="button">INITIALIZE RUN <span aria-hidden="true">↗</span></button>
                 <div class="key-hint">PRESS <kbd>ENTER</kbd> TO BEGIN</div>
               </div>
@@ -55,7 +62,7 @@
           </div>
           <div class="stage-footer">
             <span><b class="footer-dot"></b> <span id="status">AWAITING PILOT</span></span>
-            <span>SECTOR <b>04</b> <span class="footer-divider">/</span> 09</span>
+            <span>LEVEL <b>01</b> <span class="footer-divider">/</span> 09</span>
           </div>
         </div>
 
@@ -71,7 +78,7 @@
           </div>
           <div class="instruction">
             <div class="instruction-icon avoid-icon" aria-hidden="true">↗</div>
-            <div><h3>Stay sharp</h3><p>Don't touch the<br>copper orbiters</p></div>
+            <div><h3>Watch red ore</h3><p>Each hit costs<br>one life</p></div>
           </div>
           <div class="ore-legend" aria-label="Ore effects">
             <div><b class="ore-positive">+</b><span>JADE</span><small>Green collector: +100 points</small></div>

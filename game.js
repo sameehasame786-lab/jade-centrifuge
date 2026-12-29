@@ -22,6 +22,7 @@
 
   const WORLD = 600;
   const CENTER = WORLD / 2;
+  const LEVEL = 1;
   const ORE_FEED_RADIUS = 166;
   const POSITIVE_RING_RADIUS = 145;
   const NEGATIVE_RING_RADIUS = 190;
@@ -87,8 +88,8 @@
     lives = 3;
     stability = 100;
     spawnTimer = 0.8;
-    shardTimer = 1.2;
-    oreTimer = 1.8;
+    shardTimer = 2.5;
+    oreTimer = 4.5;
     hazards = [];
     shards = [];
     ores = [];
@@ -364,20 +365,22 @@
       player.vy *= -0.48;
     }
 
-    spawnTimer -= dt;
-    if (spawnTimer <= 0) {
-      spawnHazard();
-      spawnTimer = Math.max(.46, 1.45 - elapsed * .008) * (.7 + Math.random() * .6);
+    if (LEVEL > 1) {
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnHazard();
+        spawnTimer = Math.max(.46, 1.45 - elapsed * .008) * (.7 + Math.random() * .6);
+      }
     }
     shardTimer -= dt;
-    if (shardTimer <= 0 && shards.length < 4) {
+    if (shardTimer <= 0 && shards.length < 3) {
       spawnShard();
-      shardTimer = 2.1 + Math.random() * 1.7;
+      shardTimer = 3.5 + Math.random() * 1.5;
     }
     oreTimer -= dt;
-    if (oreTimer <= 0 && ores.length < 3) {
-      spawnOre();
-      oreTimer = 3.4 + Math.random() * 2.2;
+    if (oreTimer <= 0) {
+      if (ores.length < 2) spawnOre();
+      oreTimer = 5.5 + Math.random() * 2.5;
     }
 
     for (const hazard of hazards) {
@@ -1411,8 +1414,8 @@
       return;
     }
     startButton.innerHTML = 'INITIALIZE RUN <span aria-hidden="true">↗</span>';
-    screenTitle.innerHTML = "A little<br><em>centrifugal</em><br>force.";
-    screenCopy.textContent = "Pilot the jade core, spin each ore into its matching ring, and link opposite charges for a sorting bonus.";
+    screenTitle.innerHTML = "LEVEL 1<br><em>First spin.</em>";
+    screenCopy.textContent = "Easy mode · no moving counterweights. Take your time learning the drums.";
     start();
   });
 
