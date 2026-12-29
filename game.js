@@ -1245,6 +1245,10 @@
     const x = CENTER + Math.cos(hazard.angle) * hazard.radius;
     const y = CENTER + Math.sin(hazard.angle) * hazard.radius;
     const size = hazard.size + Math.sin(hazard.wobble) * 1.2;
+    if (hazard.kind === "stone") {
+      drawCrackingStone(x, y, size, hazard);
+      return;
+    }
     const gold = hazard.hue === "gold";
     ctx.save();
     ctx.translate(x, y);
@@ -1264,6 +1268,68 @@
     ctx.strokeStyle = "rgba(255, 218, 164, .5)";
     ctx.lineWidth = 1;
     ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCrackingStone(x, y, size, hazard) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(hazard.angle + visualTime * .7);
+
+    ctx.shadowColor = "#ef7658";
+    ctx.shadowBlur = 7 + (Math.sin(hazard.crackPhase) + 1) * 3;
+    const stone = ctx.createLinearGradient(-size, -size, size, size);
+    stone.addColorStop(0, "#a19a82");
+    stone.addColorStop(.45, "#696c60");
+    stone.addColorStop(1, "#454e46");
+    ctx.fillStyle = stone;
+    ctx.strokeStyle = "rgba(224, 192, 139, .82)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-size * .72, -size * .62);
+    ctx.lineTo(-size * .1, -size);
+    ctx.lineTo(size * .65, -size * .72);
+    ctx.lineTo(size, -size * .12);
+    ctx.lineTo(size * .75, size * .72);
+    ctx.lineTo(size * .05, size);
+    ctx.lineTo(-size * .68, size * .7);
+    ctx.lineTo(-size, size * .05);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(206, 192, 153, .2)";
+    ctx.beginPath();
+    ctx.moveTo(-size * .65, -size * .55);
+    ctx.lineTo(-size * .08, -size * .82);
+    ctx.lineTo(size * .12, -size * .12);
+    ctx.lineTo(-size * .48, size * .14);
+    ctx.closePath();
+    ctx.fill();
+
+    const crackGlow = .7 + (Math.sin(hazard.crackPhase) + 1) * .15;
+    ctx.strokeStyle = `rgba(255, 133, 100, ${crackGlow})`;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(-size * .12, -size * .86);
+    ctx.lineTo(size * .02, -size * .35);
+    ctx.lineTo(-size * .36, -size * .05);
+    ctx.lineTo(size * .12, size * .2);
+    ctx.lineTo(size * .34, size * .72);
+    ctx.moveTo(-size * .35, -size * .05);
+    ctx.lineTo(-size * .76, size * .18);
+    ctx.moveTo(size * .12, size * .2);
+    ctx.lineTo(size * .63, -size * .13);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffb17a";
+    ctx.shadowColor = "#ff7358";
+    ctx.shadowBlur = 9;
+    ctx.beginPath();
+    ctx.arc(size * .02, -size * .35, 2.2, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
@@ -1459,11 +1525,12 @@
       togglePause();
       return;
     }
-    startButton.innerHTML = 'INITIALIZE RUN <span aria-hidden="true">↗</span>';
-    screenTitle.innerHTML = "LEVEL 1<br><em>First spin.</em>";
-    screenCopy.textContent = "Easy mode · no moving counterweights. Take your time learning the drums.";
+    setLevel(level);
     start();
   });
+
+  levelOneButton.addEventListener("click", () => setLevel(1));
+  levelTwoButton.addEventListener("click", () => setLevel(2));
 
   pauseButton.addEventListener("click", () => {
     if (state === "playing" || state === "paused") togglePause();
@@ -1513,6 +1580,7 @@
   canvas.addEventListener("pointercancel", endPointerDrag);
   canvas.addEventListener("lostpointercapture", endPointerDrag);
 
+  setLevel(1);
   resize();
   draw();
 })();
