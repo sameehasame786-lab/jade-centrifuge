@@ -22,6 +22,7 @@
   const hazardHelpCopy = document.querySelector("#hazard-help-copy");
   const screenKicker = document.querySelector("#screen-kicker");
   const levelPicker = document.querySelector("#level-picker");
+  const levelInstructions = document.querySelector(".level-instructions");
   const levelOneButton = document.querySelector("#level-one");
   const levelTwoButton = document.querySelector("#level-two");
   const levelTwoInstruction = document.querySelector("#level-two-instruction");
@@ -140,14 +141,15 @@
       ? "Easy mode · no moving counterweights. Take your time learning the drums."
       : "Challenge mode · fast, cracking stone counterweights are back. Sort ore and stay out of their orbit.";
     levelTwoInstruction.hidden = easy;
+    levelInstructions.setAttribute("aria-label", `Level ${level} instructions`);
     levelOneButton.classList.toggle("is-selected", easy);
     levelTwoButton.classList.toggle("is-selected", !easy);
     levelOneButton.setAttribute("aria-pressed", String(easy));
     levelTwoButton.setAttribute("aria-pressed", String(!easy));
     startButton.innerHTML = `BEGIN LEVEL ${String(level).padStart(2, "0")} <span aria-hidden="true">↗</span>`;
     canvas.setAttribute("aria-label", easy
-      ? "Level 1 easy game arena with no moving counterweights."
-      : "Level 2 challenge arena with moving cracking stone counterweights.");
+      ? "Level 1 easy game arena with no moving counterweights. Use arrow keys or W and S to move, A and D to rotate, E and Q to sort ore, and click opposite ore blocks to connect."
+      : "Level 2 challenge arena with moving cracking stone counterweights. Use arrow keys or W and S to move, A and D to rotate, E and Q to sort ore, and click opposite ore blocks to connect.");
   }
 
   function start() {
