@@ -14,6 +14,17 @@
   const scoreBar = document.querySelector("#score-bar");
   const clockElement = document.querySelector("#clock");
   const statusElement = document.querySelector("#status");
+  const levelBadge = document.querySelector("#level-badge");
+  const stageLevel = document.querySelector("#stage-level");
+  const footerLevel = document.querySelector("#footer-level");
+  const fieldIntro = document.querySelector("#field-intro");
+  const hazardHelpTitle = document.querySelector("#hazard-help-title");
+  const hazardHelpCopy = document.querySelector("#hazard-help-copy");
+  const screenKicker = document.querySelector("#screen-kicker");
+  const levelPicker = document.querySelector("#level-picker");
+  const levelOneButton = document.querySelector("#level-one");
+  const levelTwoButton = document.querySelector("#level-two");
+  const levelTwoInstruction = document.querySelector("#level-two-instruction");
   const screenTitle = document.querySelector("#screen-title");
   const screenCopy = document.querySelector("#screen-copy");
   const toast = document.querySelector("#toast");
@@ -22,7 +33,7 @@
 
   const WORLD = 600;
   const CENTER = WORLD / 2;
-  const LEVEL = 1;
+  let level = 1;
   const ORE_FEED_RADIUS = 166;
   const POSITIVE_RING_RADIUS = 145;
   const NEGATIVE_RING_RADIUS = 190;
@@ -57,7 +68,7 @@
   let stability = 100;
   let spawnTimer = 0;
   let shardTimer = 0;
-  let oreTimer = 1.8;
+  let oreTimer = 4.5;
   let lastTime = 0;
   let toastTimer = 0;
   let visualTime = 0;
@@ -87,9 +98,9 @@
     fragments = 0;
     lives = 3;
     stability = 100;
-    spawnTimer = 0.8;
-    shardTimer = 2.5;
-    oreTimer = 4.5;
+    spawnTimer = level === 2 ? .55 : .8;
+    shardTimer = level === 2 ? 1.2 : 2.5;
+    oreTimer = level === 2 ? 2.8 : 4.5;
     hazards = [];
     shards = [];
     ores = [];
@@ -110,6 +121,35 @@
     updateHud();
   }
 
+  function setLevel(nextLevel) {
+    if (state === "playing" || state === "paused") return;
+    level = nextLevel === 2 ? 2 : 1;
+    const easy = level === 1;
+
+    levelBadge.textContent = easy ? "LEVEL 1 · EASY" : "LEVEL 2 · CHALLENGE";
+    stageLevel.textContent = easy ? "GARDEN TRAINING /// LEVEL 01" : "STONEFALL /// LEVEL 02";
+    footerLevel.innerHTML = `LEVEL <b>${String(level).padStart(2, "0")}</b> <span class="footer-divider">/</span> 09`;
+    fieldIntro.textContent = easy
+      ? "Learn the garden, sort the jade, and connect opposite charges. Level 1 has no moving counterweights."
+      : "Cracking stone counterweights patrol the garden. Sort quickly, keep moving, and protect your lives.";
+    hazardHelpTitle.textContent = easy ? "Watch red ore" : "Dodge counterweights";
+    hazardHelpCopy.innerHTML = easy ? "Each hit costs<br>one life" : "Cracked stones move<br>fast around the core";
+    screenKicker.textContent = easy ? "CORE TEMPERATURE RISING" : "COUNTERWEIGHTS UNSTABLE";
+    screenTitle.innerHTML = easy ? "LEVEL 1<br><em>First spin.</em>" : "LEVEL 2<br><em>Stonefall.</em>";
+    screenCopy.textContent = easy
+      ? "Easy mode · no moving counterweights. Take your time learning the drums."
+      : "Challenge mode · fast, cracking stone counterweights are back. Sort ore and stay out of their orbit.";
+    levelTwoInstruction.hidden = easy;
+    levelOneButton.classList.toggle("is-selected", easy);
+    levelTwoButton.classList.toggle("is-selected", !easy);
+    levelOneButton.setAttribute("aria-pressed", String(easy));
+    levelTwoButton.setAttribute("aria-pressed", String(!easy));
+    startButton.innerHTML = `BEGIN LEVEL ${String(level).padStart(2, "0")} <span aria-hidden="true">↗</span>`;
+    canvas.setAttribute("aria-label", easy
+      ? "Level 1 easy game arena with no moving counterweights."
+      : "Level 2 challenge arena with moving cracking stone counterweights.");
+  }
+
   function start() {
     if (state === "playing") return;
     reset();
@@ -117,7 +157,8 @@
     screen.classList.add("hidden");
     pauseButton.textContent = "Ⅱ";
     pauseButton.setAttribute("aria-label", "Pause game");
-    statusElement.textContent = "FIELD ACTIVE";
+    statusElement.textContent = `LEVEL ${String(level).padStart(2, "0")} ACTIVE`;
+    levelPicker.hidden = true;
     lastTime = performance.now();
     requestAnimationFrame(loop);
   }
@@ -129,6 +170,7 @@
     screenCopy.textContent = `You held on for ${formatTime(elapsed)} and collected ${fragments} jade fragment${fragments === 1 ? "" : "s"}. Final score: ${pad(score)}.`;
     startButton.innerHTML = 'RUN IT BACK <span aria-hidden="true">↗</span>';
     screen.classList.remove("hidden");
+    levelPicker.hidden = false;
     pauseButton.textContent = "Ⅱ";
     if (score > best) {
       best = score;
@@ -154,7 +196,7 @@
       screen.classList.add("hidden");
       pauseButton.textContent = "Ⅱ";
       pauseButton.setAttribute("aria-label", "Pause game");
-      statusElement.textContent = "FIELD ACTIVE";
+      statusElement.textContent = `LEVEL ${String(level).padStart(2, "0")} ACTIVE`;
       lastTime = performance.now();
       requestAnimationFrame(loop);
     }
@@ -201,14 +243,17 @@
 
   function spawnHazard() {
     const angle = Math.random() * Math.PI * 2;
-    const radius = 214 + Math.random() * 62;
-    const speed = 0.4 + Math.min(elapsed / 90, 0.5);
+    const stone = level === 2;
+    const radius = stone ? 204 + Math.random() * 68 : 214 + Math.random() * 62;
+    const speed = stone ? 1.05 + Math.min(elapsed / 100, .55) : 0.4 + Math.min(elapsed / 90, 0.5);
     hazards.push({
       angle,
       radius,
-      orbit: (Math.random() < 0.5 ? -1 : 1) * speed * (0.65 + Math.random() * 0.7),
-      size: 9 + Math.random() * 6,
+      orbit: (Math.random() < 0.5 ? -1 : 1) * speed * (stone ? .75 + Math.random() * .55 : .65 + Math.random() * .7),
+      size: stone ? 14 + Math.random() * 7 : 9 + Math.random() * 6,
       wobble: Math.random() * Math.PI * 2,
+      crackPhase: Math.random() * Math.PI * 2,
+      kind: stone ? "stone" : "debris",
       hue: Math.random() < 0.22 ? "gold" : "copper"
     });
   }
@@ -326,7 +371,7 @@
     elapsed += dt;
     visualTime += dt;
     score = fragments * 100 + oreBonus;
-    stability = Math.max(0, stability - dt * .34);
+    stability = Math.max(0, stability - dt * (level === 2 ? .48 : .34));
     player.invulnerable = Math.max(0, player.invulnerable - dt);
 
     let ax = (keys.has("arrowright") ? 1 : 0) - (keys.has("arrowleft") ? 1 : 0);
@@ -365,27 +410,28 @@
       player.vy *= -0.48;
     }
 
-    if (LEVEL > 1) {
+    if (level > 1) {
       spawnTimer -= dt;
       if (spawnTimer <= 0) {
-        spawnHazard();
-        spawnTimer = Math.max(.46, 1.45 - elapsed * .008) * (.7 + Math.random() * .6);
+        if (hazards.length < 7) spawnHazard();
+        spawnTimer = Math.max(.62, 1.25 - elapsed * .002) * (.85 + Math.random() * .3);
       }
     }
     shardTimer -= dt;
-    if (shardTimer <= 0 && shards.length < 3) {
-      spawnShard();
-      shardTimer = 3.5 + Math.random() * 1.5;
+    if (shardTimer <= 0) {
+      if (shards.length < (level === 2 ? 4 : 3)) spawnShard();
+      shardTimer = level === 2 ? 2.2 + Math.random() * 1.1 : 3.5 + Math.random() * 1.5;
     }
     oreTimer -= dt;
     if (oreTimer <= 0) {
-      if (ores.length < 2) spawnOre();
-      oreTimer = 5.5 + Math.random() * 2.5;
+      if (ores.length < (level === 2 ? 3 : 2)) spawnOre();
+      oreTimer = level === 2 ? 3 + Math.random() * 1.2 : 5.5 + Math.random() * 2.5;
     }
 
     for (const hazard of hazards) {
       hazard.angle += hazard.orbit * dt;
       hazard.wobble += dt * 2.3;
+      hazard.crackPhase += dt * 4;
       const hx = CENTER + Math.cos(hazard.angle) * hazard.radius;
       const hy = CENTER + Math.sin(hazard.angle) * hazard.radius;
       if (Math.hypot(player.x - hx, player.y - hy) < player.radius + hazard.size + 2 && player.invulnerable <= 0) {
