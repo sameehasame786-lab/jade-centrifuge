@@ -33,14 +33,17 @@
   const player = { x: CENTER + 138, y: CENTER, vx: 0, vy: 0, radius: 8, invulnerable: 0 };
   let hazards = [];
   let shards = [];
+  let ores = [];
   let particles = [];
   let state = "ready";
   let elapsed = 0;
   let score = 0;
+  let oreBonus = 0;
   let fragments = 0;
   let stability = 100;
   let spawnTimer = 0;
   let shardTimer = 0;
+  let oreTimer = 1.8;
   let lastTime = 0;
   let toastTimer = 0;
   let visualTime = 0;
@@ -66,12 +69,15 @@
   function reset() {
     elapsed = 0;
     score = 0;
+    oreBonus = 0;
     fragments = 0;
     stability = 100;
     spawnTimer = 0.8;
     shardTimer = 1.2;
+    oreTimer = 1.8;
     hazards = [];
     shards = [];
+    ores = [];
     particles = [];
     player.x = CENTER + 138;
     player.y = CENTER;
@@ -188,6 +194,18 @@
     shards.push({ x: CENTER + Math.cos(angle) * radius, y: CENTER + Math.sin(angle) * radius, rotation: Math.random() * 6.28, pulse: Math.random() * 6.28 });
   }
 
+  function spawnOre() {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 150 + Math.random() * 78;
+    ores.push({
+      x: CENTER + Math.cos(angle) * radius,
+      y: CENTER + Math.sin(angle) * radius,
+      rotation: Math.random() * Math.PI * 2,
+      pulse: Math.random() * Math.PI * 2,
+      positive: Math.random() < .58
+    });
+  }
+
   function burst(x, y, color, count = 8) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
@@ -208,8 +226,8 @@
   function update(dt) {
     elapsed += dt;
     visualTime += dt;
-    score = Math.floor(elapsed * 10) + fragments * 100;
-    stability = Math.max(0, 100 - elapsed * 0.34);
+    score = Math.floor(elapsed * 10) + fragments * 100 + oreBonus;
+    stability = Math.max(0, stability - dt * .34);
     player.invulnerable = Math.max(0, player.invulnerable - dt);
 
     let ax = (keys.has("ArrowRight") || keys.has("d") ? 1 : 0) - (keys.has("ArrowLeft") || keys.has("a") ? 1 : 0);
@@ -252,6 +270,11 @@
       spawnShard();
       shardTimer = 2.1 + Math.random() * 1.7;
     }
+    oreTimer -= dt;
+    if (oreTimer <= 0 && ores.length < 3) {
+      spawnOre();
+      oreTimer = 3.4 + Math.random() * 2.2;
+    }
 
     for (const hazard of hazards) {
       hazard.angle += hazard.orbit * dt;
@@ -287,6 +310,35 @@
       }
       return true;
     });
+
+    ores = ores.filter(ore => {
+      ore.rotation += dt * (ore.positive ? .55 : -.48);
+      ore.pulse += dt * 2;
+      if (Math.hypot(player.x - ore.x, player.y - ore.y) >= player.radius + 14) return true;
+
+      if (ore.positive) {
+        stability = Math.min(100, stability + 18);
+        oreBonus += 150;
+        score += 150;
+        burst(ore.x, ore.y, "#8bf3ba", 14);
+        playTone(680, .14);
+        showToast("+ORE — STABILITY RESTORED");
+      } else {
+        stability = Math.max(0, stability - 18);
+        player.invulnerable = .75;
+        player.vx = (player.x - ore.x) * 4;
+        player.vy = (player.y - ore.y) * 4;
+        burst(ore.x, ore.y, "#e29063", 13);
+        playTone(145, .15, "triangle");
+        showToast("−ORE — STABILITY LOST");
+      }
+      return false;
+    });
+    if (stability <= 0) {
+      updateHud();
+      finish();
+      return;
+    }
 
     particles = particles.filter(particle => {
       particle.life -= dt;
@@ -357,6 +409,7 @@
 
     for (const shard of shards) drawShard(shard);
     for (const hazard of hazards) drawHazard(hazard);
+    for (const ore of ores) drawOre(ore);
     drawPlayer();
     for (const particle of particles) {
       ctx.globalAlpha = Math.min(1, particle.life / .2);
@@ -970,6 +1023,60 @@
     ctx.lineTo(-3, -1);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOre(ore) {
+    const positive = ore.positive;
+    const color = positive ? "#65e0a1" : "#df9164";
+    const dark = positive ? "#176d51" : "#864631";
+    const glow = positive ? "rgba(77, 228, 160, .3)" : "rgba(235, 131, 87, .28)";
+    ctx.save();
+    ctx.translate(ore.x, ore.y);
+    ctx.rotate(ore.rotation);
+    const pulse = 1 + Math.sin(ore.pulse) * .06;
+    ctx.scale(pulse, pulse);
+
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = dark;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-12, -9);
+    ctx.lineTo(-5, -14);
+    ctx.lineTo(10, -13);
+    ctx.lineTo(14, -7);
+    ctx.lineTo(13, 9);
+    ctx.lineTo(6, 14);
+    ctx.lineTo(-10, 12);
+    ctx.lineTo(-14, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = positive ? "#77e3a8" : "#e4a071";
+    ctx.beginPath();
+    ctx.moveTo(-9, -8);
+    ctx.lineTo(-4, -11);
+    ctx.lineTo(8, -10);
+    ctx.lineTo(10, -5);
+    ctx.lineTo(9, 6);
+    ctx.lineTo(4, 10);
+    ctx.lineTo(-7, 8);
+    ctx.lineTo(-10, 3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.rotate(-ore.rotation);
+    ctx.fillStyle = positive ? "#123e30" : "#532c23";
+    ctx.font = "bold 17px 'DM Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(positive ? "+" : "−", 0, 1);
     ctx.restore();
   }
 

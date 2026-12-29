@@ -211,6 +211,13 @@ kbd { padding: 3px 5px; border: 1px solid #435047; color: #d0d9ce; background: #
 .avoid-icon { color: #df9d69; font-size: 16px; }
 .instruction h3 { margin: 0 0 5px; color: #d9e2d9; font-size: 12px; font-weight: 500; }
 .instruction p { margin: 0; color: #79867d; font-size: 9px; line-height: 1.6; }
+.ore-legend { margin-top: 21px; padding: 11px 0 0; display: grid; gap: 8px; border-top: 1px solid rgba(195, 216, 199, .08); }
+.ore-legend > div { display: grid; grid-template-columns: 15px 29px 1fr; align-items: center; gap: 5px; }
+.ore-legend b { width: 15px; height: 15px; display: grid; place-items: center; font-family: "DM Mono", monospace; font-size: 11px; }
+.ore-positive { color: #7de6aa; background: rgba(67, 213, 161, .11); }
+.ore-negative { color: #e5a078; background: rgba(220, 125, 83, .12); }
+.ore-legend span { color: #a7b3a9; font-family: "DM Mono", monospace; font-size: 8px; letter-spacing: .08em; }
+.ore-legend small { color: #748077; font-size: 8px; }
 .instruction p span { color: #b2bdb2; }
 .right-bottom { margin-top: auto; padding-top: 22px; border-top: 1px solid var(--line); }
 .system-row { display: flex; justify-content: space-between; margin-top: 16px; color: #78847b; font-size: 8px; }
