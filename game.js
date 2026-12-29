@@ -30,7 +30,7 @@
     { x: 167, y: 222, rotation: -.18 }
   ];
   const keys = new Set();
-  const player = { x: CENTER, y: CENTER + 56, vx: 0, vy: 0, radius: 8, invulnerable: 0 };
+  const player = { x: CENTER + 138, y: CENTER, vx: 0, vy: 0, radius: 8, invulnerable: 0 };
   let hazards = [];
   let shards = [];
   let particles = [];
@@ -73,8 +73,8 @@
     hazards = [];
     shards = [];
     particles = [];
-    player.x = CENTER;
-    player.y = CENTER + 56;
+    player.x = CENTER + 138;
+    player.y = CENTER;
     player.vx = 0;
     player.vy = 0;
     player.invulnerable = 1;
@@ -748,45 +748,171 @@
   }
 
   function drawCore() {
+    const orbit = visualTime * .52;
+    const nodeRadius = 69;
+    const nodes = [0, 1].map(index => {
+      const angle = orbit + index * Math.PI;
+      return {
+        x: CENTER + Math.cos(angle) * nodeRadius,
+        y: CENTER + Math.sin(angle) * nodeRadius,
+        index
+      };
+    });
+
     ctx.save();
     ctx.translate(CENTER, CENTER);
-    ctx.rotate(visualTime * .22);
-    ctx.strokeStyle = "rgba(151, 221, 143, .34)";
+
+    const aura = ctx.createRadialGradient(0, 0, 28, 0, 0, 130);
+    aura.addColorStop(0, "rgba(66, 207, 142, .16)");
+    aura.addColorStop(1, "rgba(66, 207, 142, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, 130, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(121, 218, 164, .34)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 112, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(192, 225, 172, .36)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 7]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 122, visualTime * .16, visualTime * .16 + Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.save();
+    ctx.rotate(orbit);
+    ctx.strokeStyle = "rgba(133, 214, 160, .52)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-nodeRadius, 0);
+    ctx.lineTo(nodeRadius, 0);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(207, 237, 177, .72)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(0, 0, 32, 0, Math.PI * 2);
+    ctx.moveTo(-nodeRadius, -3);
+    ctx.lineTo(nodeRadius, -3);
     ctx.stroke();
-    ctx.rotate(-visualTime * .5);
-    ctx.strokeStyle = "rgba(151, 221, 143, .18)";
+    for (const x of [-nodeRadius, nodeRadius]) {
+      ctx.fillStyle = "#234e3c";
+      ctx.strokeStyle = "rgba(173, 235, 171, .7)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#d6d89e";
+      ctx.beginPath();
+      ctx.arc(x, 0, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = "#355f48";
+    ctx.shadowColor = "#82e4aa";
+    ctx.shadowBlur = 12;
     ctx.beginPath();
-    ctx.arc(0, 0, 41, 0, Math.PI * 2);
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(224, 242, 190, .8)";
     ctx.stroke();
-    ctx.rotate(visualTime * .28);
-    const gradient = ctx.createLinearGradient(-18, -20, 19, 20);
-    gradient.addColorStop(0, "#c8ed89");
-    gradient.addColorStop(.45, "#4ccd9c");
-    gradient.addColorStop(1, "#197c61");
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = "#c8e78d";
+    ctx.beginPath();
+    ctx.arc(0, 0, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    for (const node of nodes) {
+      const spin = visualTime * (node.index === 0 ? 1.65 : -1.35);
+      drawDensityDrum(node.x, node.y, spin);
+      drawJadeNode(node.x, node.y, node.index);
+    }
+  }
+
+  function drawDensityDrum(x, y, spin) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.fillStyle = "rgba(10, 28, 21, .78)";
+    ctx.strokeStyle = "rgba(125, 219, 164, .66)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 43, 29, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(165, 216, 156, .46)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 36, 23, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.rotate(spin);
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4;
+      const innerX = Math.cos(angle) * 13;
+      const innerY = Math.sin(angle) * 9;
+      const outerX = Math.cos(angle) * 35;
+      const outerY = Math.sin(angle) * 22;
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(175, 240, 171, .84)" : "rgba(68, 173, 125, .72)";
+      ctx.lineWidth = i % 2 === 0 ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(innerX, innerY);
+      ctx.lineTo(outerX, outerY);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(219, 235, 174, .68)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 30, 18, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "rgba(137, 210, 146, .8)";
+    for (const angle of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+      ctx.beginPath();
+      ctx.arc(Math.cos(angle) * 41, Math.sin(angle) * 27, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawJadeNode(x, y, index) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-visualTime * (index === 0 ? .7 : .55));
+    const jade = ctx.createLinearGradient(-14, -15, 14, 15);
+    jade.addColorStop(0, "#d5ef9b");
+    jade.addColorStop(.42, "#63dfa1");
+    jade.addColorStop(1, "#198366");
+    ctx.fillStyle = jade;
     ctx.shadowColor = "#6ef0b4";
-    ctx.shadowBlur = 23;
+    ctx.shadowBlur = 19;
     ctx.beginPath();
-    ctx.moveTo(0, -21);
-    ctx.lineTo(15, -9);
-    ctx.lineTo(17, 8);
-    ctx.lineTo(0, 20);
-    ctx.lineTo(-16, 8);
-    ctx.lineTo(-13, -10);
+    ctx.moveTo(0, -16);
+    ctx.lineTo(12, -7);
+    ctx.lineTo(14, 5);
+    ctx.lineTo(0, 15);
+    ctx.lineTo(-13, 5);
+    ctx.lineTo(-11, -7);
     ctx.closePath();
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(223, 255, 194, .68)";
+    ctx.strokeStyle = "rgba(232, 255, 203, .86)";
+    ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = "rgba(221, 255, 207, .5)";
+    ctx.fillStyle = "rgba(239, 255, 209, .55)";
     ctx.beginPath();
-    ctx.moveTo(0, -14);
-    ctx.lineTo(8, -5);
-    ctx.lineTo(0, 2);
-    ctx.lineTo(-7, -5);
+    ctx.moveTo(0, -10);
+    ctx.lineTo(5, -4);
+    ctx.lineTo(0, 1);
+    ctx.lineTo(-5, -4);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
