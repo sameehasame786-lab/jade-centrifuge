@@ -389,6 +389,11 @@
     visualTime += dt;
     score = fragments * 100 + oreBonus;
     health = Math.max(0, health - dt * (level === 2 ? .48 : .34));
+    if (health <= 0) {
+      updateHud();
+      finish("health");
+      return;
+    }
     if (timeLeft <= 0) {
       updateHud();
       finish("win");
