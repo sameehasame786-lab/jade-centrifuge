@@ -406,8 +406,10 @@
     ores = ores.filter(ore => {
       ore.rotation += dt * (ore.positive ? .55 : -.48);
       ore.pulse += dt * 2;
-      if (drumDirection !== 0) {
-        const correctRing = drumDirection === (ore.positive ? 1 : -1);
+      const requiredDirection = ore.positive ? 1 : -1;
+      const routeMatchingOre = !selectedOre && drumDirection === requiredDirection;
+      if (drumDirection !== 0 && (selectedOre === ore || routeMatchingOre)) {
+        const correctRing = drumDirection === requiredDirection;
         const targetRadius = correctRing
           ? (ore.positive ? POSITIVE_RING_RADIUS : NEGATIVE_RING_RADIUS)
           : (ore.positive ? NEGATIVE_RING_RADIUS : POSITIVE_RING_RADIUS);
