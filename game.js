@@ -28,6 +28,7 @@
   const levelTwoInstruction = document.querySelector("#level-two-instruction");
   const screenTitle = document.querySelector("#screen-title");
   const screenCopy = document.querySelector("#screen-copy");
+  const keyHint = document.querySelector("#key-hint");
   const toast = document.querySelector("#toast");
   const soundButton = document.querySelector("#sound-button");
   const soundState = document.querySelector("#sound-state");
@@ -144,12 +145,14 @@
       ? "Easy mode · no moving counterweights. Take your time learning the drums."
       : "Challenge mode · fast, cracking stone counterweights are back. Sort ore and stay out of their orbit.";
     levelTwoInstruction.hidden = easy;
+    screen.classList.remove("win-screen", "failure-screen");
     levelInstructions.setAttribute("aria-label", `Level ${level} instructions`);
     levelOneButton.classList.toggle("is-selected", easy);
     levelTwoButton.classList.toggle("is-selected", !easy);
     levelOneButton.setAttribute("aria-pressed", String(easy));
     levelTwoButton.setAttribute("aria-pressed", String(!easy));
     startButton.innerHTML = `BEGIN LEVEL ${String(level).padStart(2, "0")} <span aria-hidden="true">↗</span>`;
+    keyHint.innerHTML = '<kbd>P</kbd> PAUSE / RESUME <span class="key-divider">·</span> <kbd>ENTER</kbd> START';
     canvas.setAttribute("aria-label", easy
       ? "Level 1 easy game arena with no moving counterweights. Use arrow keys or W and S to move, A and D to rotate, E and Q to sort ore, and click opposite ore blocks to connect."
       : "Level 2 challenge arena with moving cracking stone counterweights. Use arrow keys or W and S to move, A and D to rotate, E and Q to sort ore, and click opposite ore blocks to connect.");
@@ -160,6 +163,7 @@
     reset();
     state = "playing";
     screen.classList.add("hidden");
+    screen.classList.remove("win-screen", "failure-screen");
     pauseButton.textContent = "Ⅱ";
     pauseButton.setAttribute("aria-label", "Pause game");
     statusElement.textContent = `LEVEL ${String(level).padStart(2, "0")} ACTIVE`;
@@ -170,14 +174,18 @@
 
   function finish(reason) {
     state = "over";
-    statusElement.textContent = reason === "time" ? "TIME EXPIRED" : "RUN FAILED";
-    screenTitle.innerHTML = reason === "time" ? "Time<br><em>expired.</em>" : "Run<br><em>failed.</em>";
-    const failure = reason === "time"
-      ? "The 60-second timer ran out."
-      : reason === "health" ? "Health reached zero." : "All lives were lost.";
-    screenCopy.textContent = `${failure} You survived ${formatTime(elapsed)} and collected ${fragments} jade fragment${fragments === 1 ? "" : "s"}. Final score: ${pad(score)}.`;
-    startButton.innerHTML = 'RUN IT BACK <span aria-hidden="true">↗</span>';
+    const won = reason === "win";
+    statusElement.textContent = won ? "LEVEL CLEARED" : "LEVEL FAILED";
+    screenTitle.innerHTML = won ? "Chamber<br><em>stable!</em>" : "Run<br><em>failed.</em>";
+    const result = won
+      ? "You survived the full 60 seconds."
+      : reason === "health" ? "Your health reached zero." : "You ran out of lives.";
+    screenCopy.textContent = `${result} Final score: ${pad(score)}.`;
+    startButton.innerHTML = `RESTART LEVEL ${String(level).padStart(2, "0")} <span aria-hidden="true">↗</span>`;
+    keyHint.innerHTML = '<kbd>R</kbd> RESTART <span class="key-divider">·</span> SELECT A LEVEL ABOVE';
     screen.classList.remove("hidden");
+    screen.classList.toggle("win-screen", won);
+    screen.classList.toggle("failure-screen", !won);
     levelPicker.hidden = false;
     pauseButton.textContent = "Ⅱ";
     if (score > best) {
@@ -383,7 +391,7 @@
     health = Math.max(0, health - dt * (level === 2 ? .48 : .34));
     if (timeLeft <= 0) {
       updateHud();
-      finish("time");
+      finish("win");
       return;
     }
     player.invulnerable = Math.max(0, player.invulnerable - dt);
@@ -1562,6 +1570,7 @@
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
     keys.add(key);
     if (key === "enter" && state !== "playing") startButton.click();
+    if (key === "r" && state === "over") startButton.click();
     if (key === "p" && !event.repeat && (state === "playing" || state === "paused")) togglePause();
   });
   window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
