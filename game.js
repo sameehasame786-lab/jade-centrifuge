@@ -133,7 +133,7 @@
 
     levelBadge.textContent = easy ? "LEVEL 1 · EASY" : "LEVEL 2 · CHALLENGE";
     stageLevel.textContent = easy ? "GARDEN TRAINING /// LEVEL 01" : "STONEFALL /// LEVEL 02";
-    footerLevel.innerHTML = `LEVEL <b>${String(level).padStart(2, "0")}</b> <span class="footer-divider">/</span> 09`;
+    footerLevel.innerHTML = `LEVEL <b>${String(level).padStart(2, "0")}</b> <span class="footer-divider">/</span> 02`;
     fieldIntro.textContent = easy
       ? "Learn the garden, sort the jade, and connect opposite charges. Level 1 has no moving counterweights."
       : "Cracking stone counterweights patrol the garden. Sort quickly, keep moving, and protect your lives.";
