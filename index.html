@@ -23,9 +23,9 @@
 
       <section class="game-layout" aria-label="Jade Centrifuge game">
         <aside class="side-panel left-panel">
-          <div class="eyebrow">FIELD REPORT <span>LEVEL 1 · EASY</span></div>
+          <div class="eyebrow">FIELD REPORT <span id="level-badge">LEVEL 1 · EASY</span></div>
           <h1>Keep your<br>orbit.</h1>
-          <p class="intro">Learn the garden, sort the jade, and connect opposite charges. Level 1 has no moving counterweights.</p>
+          <p class="intro" id="field-intro">Learn the garden, sort the jade, and connect opposite charges. Level 1 has no moving counterweights.</p>
           <div class="rule"></div>
           <div class="stat-label">RUN SCORE</div>
           <div class="score-number" id="score">0000</div>
@@ -37,20 +37,33 @@
         </aside>
 
         <div class="stage-wrap">
-          <div class="stage-topline"><span>GARDEN TRAINING <i>///</i> LEVEL 01</span><span id="clock">00:00</span></div>
+          <div class="stage-topline"><span id="stage-level">GARDEN TRAINING /// LEVEL 01</span><span id="clock">00:00</span></div>
           <div class="stage">
-            <canvas id="game" aria-label="Level 1 game arena. No moving counterweights. Move with arrow keys or W and S. Rotate with A and D. Spin plus ore with E, minus ore with Q. Click opposite ore blocks to connect them."></canvas>
+            <canvas id="game" aria-label="Level 1 easy game arena with no moving counterweights."></canvas>
             <div class="screen" id="screen">
               <div class="screen-card">
-                <div class="screen-kicker"><span class="live-dot"></span> CORE TEMPERATURE RISING</div>
+                <div class="screen-kicker"><span class="live-dot"></span> <span id="screen-kicker">CORE TEMPERATURE RISING</span></div>
                 <h2 id="screen-title">LEVEL 1<br><em>First spin.</em></h2>
                 <p id="screen-copy">Easy mode · no moving counterweights. Take your time learning the drums.</p>
+                <div class="level-picker" id="level-picker" role="group" aria-label="Choose level">
+                  <button class="level-choice is-selected" id="level-one" type="button" aria-pressed="true">
+                    <span class="choice-number">01</span>
+                    <strong>GARDEN</strong>
+                    <small>EASY</small>
+                  </button>
+                  <button class="level-choice" id="level-two" type="button" aria-pressed="false">
+                    <span class="choice-number">02</span>
+                    <strong>STONEFALL</strong>
+                    <small>CHALLENGE</small>
+                  </button>
+                </div>
                 <div class="level-instructions" aria-label="Level 1 instructions">
                   <div><kbd>ARROWS</kbd><span>Move · W / S also move</span></div>
                   <div><kbd>A / D</kbd><span>Rotate the centrifuge</span></div>
                   <div><kbd>E / Q</kbd><span>Sort + / − ore into its ring</span></div>
                   <div><kbd>CLICK</kbd><span>Link opposite signs for a stable bridge</span></div>
                   <div><kbd>RED ORE</kbd><span>A hit costs one life</span></div>
+                  <div id="level-two-instruction" hidden><kbd>DODGE</kbd><span>Fast cracking stone counterweights</span></div>
                 </div>
                 <button id="start-button" type="button">INITIALIZE RUN <span aria-hidden="true">↗</span></button>
                 <div class="key-hint">PRESS <kbd>ENTER</kbd> TO BEGIN</div>
@@ -62,7 +75,7 @@
           </div>
           <div class="stage-footer">
             <span><b class="footer-dot"></b> <span id="status">AWAITING PILOT</span></span>
-            <span>LEVEL <b>01</b> <span class="footer-divider">/</span> 09</span>
+            <span id="footer-level">LEVEL <b>01</b> <span class="footer-divider">/</span> 09</span>
           </div>
         </div>
 
@@ -78,7 +91,7 @@
           </div>
           <div class="instruction">
             <div class="instruction-icon avoid-icon" aria-hidden="true">↗</div>
-            <div><h3>Watch red ore</h3><p>Each hit costs<br>one life</p></div>
+            <div><h3 id="hazard-help-title">Watch red ore</h3><p id="hazard-help-copy">Each hit costs<br>one life</p></div>
           </div>
           <div class="ore-legend" aria-label="Ore effects">
             <div><b class="ore-positive">+</b><span>JADE</span><small>Green collector: +100 points</small></div>
