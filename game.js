@@ -302,18 +302,13 @@
     ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
     ctx.clearRect(0, 0, WORLD, WORLD);
 
-    const bg = ctx.createRadialGradient(CENTER, CENTER, 30, CENTER, CENTER, 340);
-    bg.addColorStop(0, "#19261d");
-    bg.addColorStop(.58, "#111b15");
-    bg.addColorStop(1, "#0e1511");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, WORLD, WORLD);
+    drawGardenBackground();
 
     ctx.save();
     ctx.beginPath();
     ctx.arc(CENTER, CENTER, 276, 0, Math.PI * 2);
     ctx.clip();
-    ctx.strokeStyle = "rgba(175, 207, 174, .055)";
+    ctx.strokeStyle = "rgba(198, 219, 185, .045)";
     ctx.lineWidth = 1;
     for (let i = 0; i < 30; i++) {
       const angle = i * Math.PI / 15;
@@ -325,7 +320,7 @@
     for (let r = 55; r < 285; r += 32) {
       ctx.beginPath();
       ctx.arc(CENTER, CENTER, r, 0, Math.PI * 2);
-      ctx.strokeStyle = r === 247 ? "rgba(182, 231, 105, .15)" : "rgba(175, 207, 174, .055)";
+      ctx.strokeStyle = r === 247 ? "rgba(182, 231, 105, .17)" : "rgba(198, 219, 185, .04)";
       ctx.setLineDash(r === 247 ? [2, 8] : []);
       ctx.stroke();
     }
@@ -370,6 +365,257 @@
     ctx.arc(CENTER, CENTER, 276, 0, Math.PI * 2);
     ctx.stroke();
     drawTicks();
+  }
+
+  function drawGardenBackground() {
+    const sky = ctx.createLinearGradient(0, 0, 0, WORLD);
+    sky.addColorStop(0, "#35473d");
+    sky.addColorStop(.48, "#20382f");
+    sky.addColorStop(1, "#142820");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WORLD, WORLD);
+
+    const moonGlow = ctx.createRadialGradient(465, 100, 8, 465, 100, 135);
+    moonGlow.addColorStop(0, "rgba(224, 223, 176, .2)");
+    moonGlow.addColorStop(1, "rgba(224, 223, 176, 0)");
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(330, 0, 270, 250);
+    ctx.fillStyle = "rgba(231, 229, 194, .76)";
+    ctx.beginPath();
+    ctx.arc(466, 93, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(179, 192, 156, .2)";
+    ctx.beginPath();
+    ctx.arc(458, 86, 5, 0, Math.PI * 2);
+    ctx.arc(474, 101, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(151, 174, 151, .2)";
+    ctx.beginPath();
+    ctx.moveTo(0, 255);
+    ctx.lineTo(0, 203);
+    ctx.lineTo(49, 142);
+    ctx.lineTo(84, 191);
+    ctx.lineTo(139, 128);
+    ctx.lineTo(195, 205);
+    ctx.lineTo(257, 153);
+    ctx.lineTo(323, 224);
+    ctx.lineTo(377, 154);
+    ctx.lineTo(439, 214);
+    ctx.lineTo(491, 158);
+    ctx.lineTo(600, 240);
+    ctx.lineTo(600, 305);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(119, 151, 129, .26)";
+    ctx.beginPath();
+    ctx.moveTo(0, 296);
+    ctx.lineTo(0, 246);
+    ctx.lineTo(92, 207);
+    ctx.lineTo(152, 254);
+    ctx.lineTo(234, 194);
+    ctx.lineTo(323, 270);
+    ctx.lineTo(410, 201);
+    ctx.lineTo(505, 258);
+    ctx.lineTo(600, 216);
+    ctx.lineTo(600, 330);
+    ctx.closePath();
+    ctx.fill();
+
+    const mist = ctx.createLinearGradient(0, 238, 0, 347);
+    mist.addColorStop(0, "rgba(207, 218, 183, 0)");
+    mist.addColorStop(.5, "rgba(207, 218, 183, .1)");
+    mist.addColorStop(1, "rgba(207, 218, 183, 0)");
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, 225, WORLD, 125);
+
+    ctx.fillStyle = "#1c342a";
+    ctx.beginPath();
+    ctx.moveTo(0, 319);
+    ctx.quadraticCurveTo(104, 283, 206, 318);
+    ctx.quadraticCurveTo(334, 278, 454, 316);
+    ctx.quadraticCurveTo(539, 288, 600, 309);
+    ctx.lineTo(600, 415);
+    ctx.lineTo(0, 415);
+    ctx.closePath();
+    ctx.fill();
+
+    drawGardenPavilion();
+    drawBamboo(34, 291, .86);
+    drawBamboo(564, 299, .9);
+    drawBamboo(104, 305, .55);
+
+    const pond = ctx.createLinearGradient(0, 408, 0, 600);
+    pond.addColorStop(0, "#24463a");
+    pond.addColorStop(1, "#142a24");
+    ctx.fillStyle = pond;
+    ctx.beginPath();
+    ctx.moveTo(0, 411);
+    ctx.quadraticCurveTo(110, 388, 211, 418);
+    ctx.quadraticCurveTo(345, 448, 600, 405);
+    ctx.lineTo(600, 600);
+    ctx.lineTo(0, 600);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(193, 214, 174, .13)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 10; i++) {
+      const y = 438 + i * 18;
+      const x = (i % 2) * 54 + 18;
+      ctx.beginPath();
+      ctx.ellipse(x + 185, y + Math.sin(visualTime * .4 + i) * 2, 23 + (i % 3) * 8, 2, 0, .1, Math.PI - .1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(493 - x * .25, y + 7, 17 + (i % 4) * 6, 1.5, 0, .1, Math.PI - .1);
+      ctx.stroke();
+    }
+
+    drawLotus(137, 492, .85);
+    drawLotus(434, 535, .67);
+
+    ctx.strokeStyle = "rgba(225, 214, 173, .16)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 415);
+    ctx.quadraticCurveTo(110, 392, 211, 418);
+    ctx.quadraticCurveTo(345, 448, 600, 405);
+    ctx.stroke();
+  }
+
+  function drawGardenPavilion() {
+    ctx.save();
+    ctx.translate(423, 243);
+    ctx.fillStyle = "rgba(17, 35, 28, .82)";
+    ctx.strokeStyle = "rgba(208, 190, 143, .38)";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(-63, -32);
+    ctx.quadraticCurveTo(-54, -32, -48, -42);
+    ctx.lineTo(-30, -61);
+    ctx.quadraticCurveTo(-21, -48, -13, -48);
+    ctx.lineTo(0, -68);
+    ctx.lineTo(13, -48);
+    ctx.quadraticCurveTo(26, -48, 34, -61);
+    ctx.lineTo(51, -42);
+    ctx.quadraticCurveTo(57, -32, 67, -32);
+    ctx.lineTo(56, -27);
+    ctx.lineTo(44, -34);
+    ctx.lineTo(32, -42);
+    ctx.lineTo(15, -29);
+    ctx.lineTo(0, -52);
+    ctx.lineTo(-15, -29);
+    ctx.lineTo(-32, -42);
+    ctx.lineTo(-46, -33);
+    ctx.lineTo(-57, -27);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(216, 199, 157, .42)";
+    ctx.lineWidth = 3;
+    for (const x of [-43, -15, 15, 43]) {
+      ctx.beginPath();
+      ctx.moveTo(x, -32);
+      ctx.lineTo(x, 15);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(19, 38, 29, .92)";
+    ctx.beginPath();
+    ctx.moveTo(-48, 15);
+    ctx.lineTo(-48, -4);
+    ctx.quadraticCurveTo(0, -14, 48, -4);
+    ctx.lineTo(48, 15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(216, 199, 157, .42)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-55, 16);
+    ctx.quadraticCurveTo(0, 10, 55, 16);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(226, 160, 94, .72)";
+    ctx.shadowColor = "#e7ae6d";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(0, 2, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBamboo(x, ground, scale) {
+    ctx.save();
+    ctx.translate(x, ground);
+    ctx.scale(scale, scale);
+    const stems = [-14, 3, 19];
+    for (let i = 0; i < stems.length; i++) {
+      const stemX = stems[i];
+      const top = 107 + (i % 2) * 24;
+      ctx.strokeStyle = "rgba(139, 179, 120, .72)";
+      ctx.lineWidth = i === 1 ? 4 : 3;
+      ctx.beginPath();
+      ctx.moveTo(stemX, 0);
+      ctx.quadraticCurveTo(stemX - 10 + i * 6, top * .56, stemX + (i - 1) * 10, -top);
+      ctx.stroke();
+      for (let section = 1; section < 5; section++) {
+        const nodeY = -section * (top / 5);
+        const nodeX = stemX + (i - 1) * 10 * (section / 5);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(nodeX - 4, nodeY);
+        ctx.lineTo(nodeX + 4, nodeY);
+        ctx.stroke();
+        if (section > 1) {
+          ctx.strokeStyle = "rgba(145, 180, 122, .62)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(nodeX, nodeY);
+          ctx.quadraticCurveTo(nodeX + 12, nodeY - 5, nodeX + 27, nodeY - 16);
+          ctx.moveTo(nodeX, nodeY);
+          ctx.quadraticCurveTo(nodeX - 11, nodeY - 7, nodeX - 24, nodeY - 13);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawLotus(x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(117, 169, 112, .68)";
+    ctx.beginPath();
+    ctx.ellipse(-10, 2, 15, 6, -.25, 0, Math.PI * 2);
+    ctx.ellipse(11, 5, 13, 5, .2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(194, 215, 163, .5)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.lineTo(-7, -9);
+    ctx.moveTo(0, 2);
+    ctx.lineTo(1, -13);
+    ctx.moveTo(0, 2);
+    ctx.lineTo(8, -8);
+    ctx.stroke();
+    ctx.fillStyle = "#d899a0";
+    ctx.shadowColor = "#e7a5a7";
+    ctx.shadowBlur = 7;
+    for (let petal = 0; petal < 5; petal++) {
+      ctx.save();
+      ctx.rotate(petal * Math.PI * 2 / 5);
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 3, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = "#e8d28a";
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawCore() {
