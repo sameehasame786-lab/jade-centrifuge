@@ -10,7 +10,7 @@
   const fragmentsElement = document.querySelector("#fragments");
   const livesElement = document.querySelector("#lives");
   const bestElement = document.querySelector("#best");
-  const stabilityElement = document.querySelector("#stability");
+  const healthElement = document.querySelector("#health");
   const scoreBar = document.querySelector("#score-bar");
   const clockElement = document.querySelector("#clock");
   const statusElement = document.querySelector("#status");
@@ -34,6 +34,7 @@
 
   const WORLD = 600;
   const CENTER = WORLD / 2;
+  const RUN_DURATION = 60;
   let level = 1;
   const ORE_FEED_RADIUS = 166;
   const POSITIVE_RING_RADIUS = 145;
@@ -66,7 +67,8 @@
   let oreBonus = 0;
   let fragments = 0;
   let lives = 3;
-  let stability = 100;
+  let health = 100;
+  let timeLeft = RUN_DURATION;
   let spawnTimer = 0;
   let shardTimer = 0;
   let oreTimer = 4.5;
@@ -98,7 +100,8 @@
     oreBonus = 0;
     fragments = 0;
     lives = 3;
-    stability = 100;
+    health = 100;
+    timeLeft = RUN_DURATION;
     spawnTimer = level === 2 ? .55 : .8;
     shardTimer = level === 2 ? 1.2 : 2.5;
     oreTimer = level === 2 ? 2.8 : 4.5;
@@ -165,11 +168,14 @@
     requestAnimationFrame(loop);
   }
 
-  function finish() {
+  function finish(reason) {
     state = "over";
-    statusElement.textContent = "RUN COMPLETE";
-    screenTitle.innerHTML = "Orbit<br><em>broken.</em>";
-    screenCopy.textContent = `You held on for ${formatTime(elapsed)} and collected ${fragments} jade fragment${fragments === 1 ? "" : "s"}. Final score: ${pad(score)}.`;
+    statusElement.textContent = reason === "time" ? "TIME EXPIRED" : "RUN FAILED";
+    screenTitle.innerHTML = reason === "time" ? "Time<br><em>expired.</em>" : "Run<br><em>failed.</em>";
+    const failure = reason === "time"
+      ? "The 60-second timer ran out."
+      : reason === "health" ? "Health reached zero." : "All lives were lost.";
+    screenCopy.textContent = `${failure} You survived ${formatTime(elapsed)} and collected ${fragments} jade fragment${fragments === 1 ? "" : "s"}. Final score: ${pad(score)}.`;
     startButton.innerHTML = 'RUN IT BACK <span aria-hidden="true">↗</span>';
     screen.classList.remove("hidden");
     levelPicker.hidden = false;
@@ -214,9 +220,9 @@
     scoreElement.textContent = pad(score);
     fragmentsElement.textContent = String(fragments).padStart(2, "0");
     livesElement.textContent = String(lives).padStart(2, "0");
-    stabilityElement.textContent = `${Math.ceil(stability)}%`;
-    scoreBar.style.width = `${Math.max(0, stability)}%`;
-    clockElement.textContent = formatTime(elapsed);
+    healthElement.textContent = `${Math.ceil(health)}%`;
+    scoreBar.style.width = `${Math.max(0, health)}%`;
+    clockElement.textContent = formatTime(timeLeft);
   }
 
   function showToast(message) {
@@ -371,9 +377,15 @@
 
   function update(dt) {
     elapsed += dt;
+    timeLeft = Math.max(0, timeLeft - dt);
     visualTime += dt;
     score = fragments * 100 + oreBonus;
-    stability = Math.max(0, stability - dt * (level === 2 ? .48 : .34));
+    health = Math.max(0, health - dt * (level === 2 ? .48 : .34));
+    if (timeLeft <= 0) {
+      updateHud();
+      finish("time");
+      return;
+    }
     player.invulnerable = Math.max(0, player.invulnerable - dt);
 
     let ax = (keys.has("arrowright") ? 1 : 0) - (keys.has("arrowleft") ? 1 : 0);
@@ -437,16 +449,16 @@
       const hx = CENTER + Math.cos(hazard.angle) * hazard.radius;
       const hy = CENTER + Math.sin(hazard.angle) * hazard.radius;
       if (Math.hypot(player.x - hx, player.y - hy) < player.radius + hazard.size + 2 && player.invulnerable <= 0) {
-        stability -= 16;
+        health -= 16;
         player.invulnerable = .9;
         player.vx = (player.x - hx) * 5;
         player.vy = (player.y - hy) * 5;
         burst(hx, hy, "#dc9463", 9);
         playTone(160, .13, "triangle");
         showToast("IMPACT — HOLD YOUR LINE");
-        if (stability <= 0) {
+        if (health <= 0) {
           updateHud();
-          finish();
+          finish("health");
           return;
         }
       }
@@ -494,12 +506,12 @@
           const completedPair = recordOreSort(ore, correctRing);
           if (correctRing) {
             if (ore.positive) oreBonus += 100;
-            if (ore.positive) stability = Math.min(100, stability + 12);
+            if (ore.positive) health = Math.min(100, health + 12);
             playTone(ore.positive ? 680 : 510, .14);
             showToast(completedPair ? "POLARITY PAIR SORTED — +300" : ore.positive ? "+ORE — GREEN RING" : "−ORE — COPPER RING");
           } else {
             if (ore.positive) {
-              stability = Math.max(0, stability - 16);
+              health = Math.max(0, health - 16);
               playTone(145, .15, "triangle");
               showToast("WRONG RING — STABILITY LOST");
             } else {
@@ -515,9 +527,9 @@
       ore.y = CENTER + Math.sin(ore.angle) * ore.radius;
       return true;
     });
-    if (stability <= 0 || lives <= 0) {
+    if (health <= 0 || lives <= 0) {
       updateHud();
-      finish();
+      finish(health <= 0 ? "health" : "lives");
       return;
     }
 
@@ -1550,7 +1562,7 @@
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
     keys.add(key);
     if (key === "enter" && state !== "playing") startButton.click();
-    if (key === "p" && (state === "playing" || state === "paused")) togglePause();
+    if (key === "p" && !event.repeat && (state === "playing" || state === "paused")) togglePause();
   });
   window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
   window.addEventListener("blur", () => {
@@ -1583,6 +1595,7 @@
   canvas.addEventListener("lostpointercapture", endPointerDrag);
 
   setLevel(1);
+  updateHud();
   resize();
   draw();
 })();
