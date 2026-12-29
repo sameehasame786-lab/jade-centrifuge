@@ -37,6 +37,8 @@
   let hazards = [];
   let shards = [];
   let ores = [];
+  let connections = [];
+  let selectedOre = null;
   let particles = [];
   let rotorControl = 0;
   let drumSpinControl = 0;
@@ -86,6 +88,8 @@
     hazards = [];
     shards = [];
     ores = [];
+    connections = [];
+    selectedOre = null;
     particles = [];
     rotorControl = 0;
     drumSpinControl = 0;
@@ -220,6 +224,74 @@
     });
   }
 
+  function selectOreAtPoint(clientX, clientY) {
+    const bounds = canvas.getBoundingClientRect();
+    const x = (clientX - bounds.left) * WORLD / bounds.width;
+    const y = (clientY - bounds.top) * WORLD / bounds.height;
+    let closestOre = null;
+    let closestDistance = 22;
+    for (const ore of ores) {
+      const distance = Math.hypot(x - ore.x, y - ore.y);
+      if (distance < closestDistance) {
+        closestOre = ore;
+        closestDistance = distance;
+      }
+    }
+
+    if (!closestOre) {
+      selectedOre = null;
+      return;
+    }
+    if (selectedOre === closestOre) {
+      selectedOre = null;
+      return;
+    }
+    if (closestOre.linked) {
+      showToast("ORE ALREADY CONNECTED");
+      return;
+    }
+    if (!selectedOre) {
+      selectedOre = closestOre;
+      showToast("ORE SELECTED — CHOOSE OPPOSITE POLARITY");
+      return;
+    }
+    if (selectedOre.positive === closestOre.positive) {
+      showToast("SAME POLARITY — CONNECTION BLOCKED");
+      return;
+    }
+
+    selectedOre.linked = true;
+    closestOre.linked = true;
+    connections.push({ a: selectedOre, b: closestOre, sortedA: false, sortedB: false });
+    selectedOre = null;
+    playTone(390, .12);
+    showToast("OPPOSITE POLARITIES CONNECTED");
+  }
+
+  function recordOreSort(ore, correctRing) {
+    if (selectedOre === ore) selectedOre = null;
+    const index = connections.findIndex(connection => connection.a === ore || connection.b === ore);
+    if (index < 0) return false;
+
+    const connection = connections[index];
+    if (!correctRing) {
+      const partner = connection.a === ore ? connection.b : connection.a;
+      partner.linked = false;
+      connections.splice(index, 1);
+      return false;
+    }
+
+    if (connection.a === ore) connection.sortedA = true;
+    else connection.sortedB = true;
+    if (!connection.sortedA || !connection.sortedB) return false;
+
+    connection.a.linked = false;
+    connection.b.linked = false;
+    connections.splice(index, 1);
+    oreBonus += 300;
+    return true;
+  }
+
   function burst(x, y, color, count = 8) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
@@ -344,11 +416,12 @@
         if (Math.abs(targetRadius - ore.radius) < 2.5) {
           const color = correctRing ? (ore.positive ? "#7ce6aa" : "#e4a071") : "#ef826c";
           burst(ore.x, ore.y, color, 14);
+          const completedPair = recordOreSort(ore, correctRing);
           if (correctRing) {
             oreBonus += ore.positive ? 150 : 220;
             if (ore.positive) stability = Math.min(100, stability + 12);
             playTone(ore.positive ? 680 : 510, .14);
-            showToast(ore.positive ? "+ORE — GREEN RING" : "−ORE — COPPER RING");
+            showToast(completedPair ? "POLARITY PAIR SORTED — +300" : ore.positive ? "+ORE — GREEN RING" : "−ORE — COPPER RING");
           } else {
             stability = Math.max(0, stability - 16);
             playTone(145, .15, "triangle");
@@ -434,6 +507,7 @@
     ctx.fill();
     drawCollectorRings();
     drawCore();
+    drawConnections();
 
     for (const shard of shards) drawShard(shard);
     for (const hazard of hazards) drawHazard(hazard);
@@ -486,6 +560,26 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(collector.sign, labelX, CENTER + 1);
+      ctx.restore();
+    }
+  }
+
+  function drawConnections() {
+    for (const connection of connections) {
+      if (!ores.includes(connection.a) || !ores.includes(connection.b)) continue;
+      const gradient = ctx.createLinearGradient(connection.a.x, connection.a.y, connection.b.x, connection.b.y);
+      gradient.addColorStop(0, "rgba(102, 229, 164, .88)");
+      gradient.addColorStop(1, "rgba(225, 148, 105, .88)");
+      ctx.save();
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.lineDashOffset = -visualTime * 12;
+      ctx.beginPath();
+      ctx.moveTo(connection.a.x, connection.a.y);
+      ctx.lineTo(connection.b.x, connection.b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
     }
   }
@@ -1098,14 +1192,14 @@
     const pulse = 1 + Math.sin(ore.pulse) * .06;
     ctx.scale(pulse, pulse);
 
-    ctx.fillStyle = glow;
+    ctx.fillStyle = ore === selectedOre ? "rgba(244, 241, 185, .36)" : glow;
     ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.arc(0, 0, ore === selectedOre ? 26 : 22, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = dark;
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = ore === selectedOre ? 2.5 : 1.5;
     ctx.beginPath();
     ctx.moveTo(-12, -9);
     ctx.lineTo(-5, -14);
@@ -1222,7 +1316,10 @@
     ctx.restore();
   }
 
-  function endPointerDrag() {
+  function endPointerDrag(event) {
+    if (pointerDrag && !pointerDrag.moved && state === "playing") {
+      selectOreAtPoint(event.clientX, event.clientY);
+    }
     pointerDrag = null;
     pointerSpinDirection = 0;
     canvas.parentElement.classList.remove("dragging");
@@ -1249,7 +1346,7 @@
     }
     startButton.innerHTML = 'INITIALIZE RUN <span aria-hidden="true">↗</span>';
     screenTitle.innerHTML = "A little<br><em>centrifugal</em><br>force.";
-    screenCopy.textContent = "Pilot the jade core through a storm of spinning fragments. How long can you hold your orbit?";
+    screenCopy.textContent = "Pilot the jade core, spin each ore into its matching ring, and link opposite charges for a sorting bonus.";
     start();
   });
 
@@ -1279,7 +1376,7 @@
   window.addEventListener("resize", resize);
   canvas.addEventListener("pointerdown", event => {
     if (state !== "playing") return;
-    pointerDrag = { x: event.clientX, y: event.clientY };
+    pointerDrag = { x: event.clientX, y: event.clientY, moved: false };
     pointerSpinDirection = 0;
     canvas.parentElement.classList.add("dragging");
     canvas.setPointerCapture(event.pointerId);
@@ -1289,6 +1386,7 @@
     if (!pointerDrag || state !== "playing") return;
     const dx = event.clientX - pointerDrag.x;
     const dy = event.clientY - pointerDrag.y;
+    if (Math.hypot(dx, dy) > 3) pointerDrag.moved = true;
     rotorControl += dx * .012;
     drumSpinControl += dy * .012;
     if (Math.abs(dy) > .5) pointerSpinDirection = Math.sign(dy);

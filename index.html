@@ -38,12 +38,12 @@
         <div class="stage-wrap">
           <div class="stage-topline"><span>CONTAINMENT CHAMBER <i>///</i> 07</span><span id="clock">00:00</span></div>
           <div class="stage">
-            <canvas id="game" aria-label="Game arena. Move with arrow keys or W and S. Rotate the centrifuge with A and D. Press E to route positive ore to the green ring, Q for negative ore to the copper ring, or drag vertically with the mouse to spin."></canvas>
+            <canvas id="game" aria-label="Game arena. Move with arrow keys or W and S. Rotate the centrifuge with A and D. Press E to route positive ore to the green ring, Q for negative ore to the copper ring, drag vertically to spin, and click two ore blocks to connect opposite polarities."></canvas>
             <div class="screen" id="screen">
               <div class="screen-card">
                 <div class="screen-kicker"><span class="live-dot"></span> CORE TEMPERATURE RISING</div>
                 <h2 id="screen-title">A little<br><em>centrifugal</em><br>force.</h2>
-                <p id="screen-copy">Pilot the jade core through a storm of spinning fragments. How long can you hold your orbit?</p>
+                <p id="screen-copy">Pilot the jade core, spin each ore into its matching ring, and link opposite charges for a sorting bonus.</p>
                 <button id="start-button" type="button">INITIALIZE RUN <span aria-hidden="true">↗</span></button>
                 <div class="key-hint">PRESS <kbd>ENTER</kbd> TO BEGIN</div>
               </div>
@@ -79,8 +79,8 @@
           <div class="drum-controls" aria-label="Centrifuge controls">
             <div><span class="control-keys"><kbd>A</kbd><kbd>D</kbd></span><span>Rotate left / right</span></div>
             <div><span class="control-keys"><kbd>Q</kbd><kbd>E</kbd></span><span>Q routes − / E routes +</span></div>
-            <div><span class="mouse-control" aria-hidden="true">↕</span><span>Drag vertically to choose ore routing direction</span></div>
-            <small class="sorting-warning">Wrong ring costs stability.</small>
+            <div><span class="mouse-control" aria-hidden="true">↕</span><span>Drag vertically to spin; click ores to link</span></div>
+            <small class="sorting-warning">Only opposite signs connect. Sort both for +300.</small>
           </div>
           <div class="right-bottom">
             <div class="eyebrow">SYSTEMS CHECK</div>
