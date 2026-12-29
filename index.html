@@ -38,7 +38,7 @@
         <div class="stage-wrap">
           <div class="stage-topline"><span>CONTAINMENT CHAMBER <i>///</i> 07</span><span id="clock">00:00</span></div>
           <div class="stage">
-            <canvas id="game" aria-label="Game arena. Move with arrow keys or W and S. Rotate the centrifuge with A and D, spin the drums with Q and E, or drag with the mouse."></canvas>
+            <canvas id="game" aria-label="Game arena. Move with arrow keys or W and S. Rotate the centrifuge with A and D. Press E to route positive ore to the green ring, Q for negative ore to the copper ring, or drag vertically with the mouse to spin."></canvas>
             <div class="screen" id="screen">
               <div class="screen-card">
                 <div class="screen-kicker"><span class="live-dot"></span> CORE TEMPERATURE RISING</div>
@@ -73,13 +73,14 @@
             <div><h3>Stay sharp</h3><p>Don't touch the<br>copper orbiters</p></div>
           </div>
           <div class="ore-legend" aria-label="Ore effects">
-            <div><b class="ore-positive">+</b><span>ORE</span><small>Bonus + restores stability</small></div>
-            <div><b class="ore-negative">−</b><span>ORE</span><small>Hit drains stability</small></div>
+            <div><b class="ore-positive">+</b><span>ORE</span><small>Route to green inner ring</small></div>
+            <div><b class="ore-negative">−</b><span>ORE</span><small>Route to copper outer ring</small></div>
           </div>
           <div class="drum-controls" aria-label="Centrifuge controls">
             <div><span class="control-keys"><kbd>A</kbd><kbd>D</kbd></span><span>Rotate left / right</span></div>
-            <div><span class="control-keys"><kbd>Q</kbd><kbd>E</kbd></span><span>Spin the drums</span></div>
-            <div><span class="mouse-control" aria-hidden="true">↔</span><span>Drag horizontally to rotate, vertically to spin</span></div>
+            <div><span class="control-keys"><kbd>Q</kbd><kbd>E</kbd></span><span>Q routes − / E routes +</span></div>
+            <div><span class="mouse-control" aria-hidden="true">↕</span><span>Drag vertically to choose ore routing direction</span></div>
+            <small class="sorting-warning">Wrong ring costs stability.</small>
           </div>
           <div class="right-bottom">
             <div class="eyebrow">SYSTEMS CHECK</div>

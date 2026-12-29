@@ -21,6 +21,9 @@
 
   const WORLD = 600;
   const CENTER = WORLD / 2;
+  const ORE_FEED_RADIUS = 166;
+  const POSITIVE_RING_RADIUS = 145;
+  const NEGATIVE_RING_RADIUS = 190;
   const platforms = [
     { x: 300, y: 145, rotation: 0 },
     { x: 433, y: 222, rotation: .24 },
@@ -37,7 +40,9 @@
   let particles = [];
   let rotorControl = 0;
   let drumSpinControl = 0;
+  let drumDirection = 0;
   let pointerDrag = null;
+  let pointerSpinDirection = 0;
   let state = "ready";
   let elapsed = 0;
   let score = 0;
@@ -84,7 +89,9 @@
     particles = [];
     rotorControl = 0;
     drumSpinControl = 0;
+    drumDirection = 0;
     pointerDrag = null;
+    pointerSpinDirection = 0;
     player.x = CENTER + 138;
     player.y = CENTER;
     player.vx = 0;
@@ -202,10 +209,11 @@
 
   function spawnOre() {
     const angle = Math.random() * Math.PI * 2;
-    const radius = 150 + Math.random() * 78;
     ores.push({
-      x: CENTER + Math.cos(angle) * radius,
-      y: CENTER + Math.sin(angle) * radius,
+      x: CENTER + Math.cos(angle) * ORE_FEED_RADIUS,
+      y: CENTER + Math.sin(angle) * ORE_FEED_RADIUS,
+      angle,
+      radius: ORE_FEED_RADIUS,
       rotation: Math.random() * Math.PI * 2,
       pulse: Math.random() * Math.PI * 2,
       positive: Math.random() < .58
@@ -239,7 +247,9 @@
     let ax = (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
     let ay = (keys.has("ArrowDown") || keys.has("s") ? 1 : 0) - (keys.has("ArrowUp") || keys.has("w") ? 1 : 0);
     const rotateInput = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
-    const spinInput = (keys.has("e") ? 1 : 0) - (keys.has("q") ? 1 : 0);
+    const keySpinInput = (keys.has("e") ? 1 : 0) - (keys.has("q") ? 1 : 0);
+    const spinInput = keySpinInput || (pointerDrag ? pointerSpinDirection : 0);
+    drumDirection = spinInput;
     rotorControl += rotateInput * dt * 2.2;
     drumSpinControl += spinInput * dt * 2.8;
     const inputLength = Math.hypot(ax, ay) || 1;
@@ -324,25 +334,32 @@
     ores = ores.filter(ore => {
       ore.rotation += dt * (ore.positive ? .55 : -.48);
       ore.pulse += dt * 2;
-      if (Math.hypot(player.x - ore.x, player.y - ore.y) >= player.radius + 14) return true;
-
-      if (ore.positive) {
-        stability = Math.min(100, stability + 18);
-        oreBonus += 150;
-        score += 150;
-        burst(ore.x, ore.y, "#8bf3ba", 14);
-        playTone(680, .14);
-        showToast("+ORE — STABILITY RESTORED");
-      } else {
-        stability = Math.max(0, stability - 18);
-        player.invulnerable = .75;
-        player.vx = (player.x - ore.x) * 4;
-        player.vy = (player.y - ore.y) * 4;
-        burst(ore.x, ore.y, "#e29063", 13);
-        playTone(145, .15, "triangle");
-        showToast("−ORE — STABILITY LOST");
+      if (drumDirection !== 0) {
+        const correctRing = drumDirection === (ore.positive ? 1 : -1);
+        const targetRadius = correctRing
+          ? (ore.positive ? POSITIVE_RING_RADIUS : NEGATIVE_RING_RADIUS)
+          : (ore.positive ? NEGATIVE_RING_RADIUS : POSITIVE_RING_RADIUS);
+        ore.angle += drumDirection * dt * .42;
+        ore.radius += (targetRadius - ore.radius) * Math.min(1, dt * 2.8);
+        if (Math.abs(targetRadius - ore.radius) < 2.5) {
+          const color = correctRing ? (ore.positive ? "#7ce6aa" : "#e4a071") : "#ef826c";
+          burst(ore.x, ore.y, color, 14);
+          if (correctRing) {
+            oreBonus += ore.positive ? 150 : 220;
+            if (ore.positive) stability = Math.min(100, stability + 12);
+            playTone(ore.positive ? 680 : 510, .14);
+            showToast(ore.positive ? "+ORE — GREEN RING" : "−ORE — COPPER RING");
+          } else {
+            stability = Math.max(0, stability - 16);
+            playTone(145, .15, "triangle");
+            showToast("WRONG RING — ORE LOST");
+          }
+          return false;
+        }
       }
-      return false;
+      ore.x = CENTER + Math.cos(ore.angle) * ore.radius;
+      ore.y = CENTER + Math.sin(ore.angle) * ore.radius;
+      return true;
     });
     if (stability <= 0) {
       updateHud();
@@ -415,6 +432,7 @@
     ctx.beginPath();
     ctx.arc(CENTER, CENTER, 76, 0, Math.PI * 2);
     ctx.fill();
+    drawCollectorRings();
     drawCore();
 
     for (const shard of shards) drawShard(shard);
@@ -437,6 +455,39 @@
     ctx.arc(CENTER, CENTER, 276, 0, Math.PI * 2);
     ctx.stroke();
     drawTicks();
+  }
+
+  function drawCollectorRings() {
+    const collectors = [
+      { radius: POSITIVE_RING_RADIUS, sign: "+", color: "#74e2a2", active: drumDirection === 1 },
+      { radius: NEGATIVE_RING_RADIUS, sign: "−", color: "#df9a6e", active: drumDirection === -1 }
+    ];
+    for (const collector of collectors) {
+      ctx.save();
+      ctx.strokeStyle = collector.color;
+      ctx.globalAlpha = collector.active ? .85 : .42;
+      ctx.lineWidth = collector.active ? 2 : 1.4;
+      ctx.setLineDash(collector.active ? [5, 5] : [2, 8]);
+      ctx.beginPath();
+      ctx.arc(CENTER, CENTER, collector.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const labelX = CENTER + collector.radius;
+      ctx.fillStyle = "#13231b";
+      ctx.strokeStyle = collector.color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(labelX, CENTER, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = collector.color;
+      ctx.font = "bold 12px 'DM Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(collector.sign, labelX, CENTER + 1);
+      ctx.restore();
+    }
   }
 
   function drawGardenBackground() {
@@ -1173,6 +1224,7 @@
 
   function endPointerDrag() {
     pointerDrag = null;
+    pointerSpinDirection = 0;
     canvas.parentElement.classList.remove("dragging");
   }
 
@@ -1220,11 +1272,15 @@
     if (key === "p" && (state === "playing" || state === "paused")) togglePause();
   });
   window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
-  window.addEventListener("blur", () => keys.clear());
+  window.addEventListener("blur", () => {
+    keys.clear();
+    endPointerDrag();
+  });
   window.addEventListener("resize", resize);
   canvas.addEventListener("pointerdown", event => {
     if (state !== "playing") return;
     pointerDrag = { x: event.clientX, y: event.clientY };
+    pointerSpinDirection = 0;
     canvas.parentElement.classList.add("dragging");
     canvas.setPointerCapture(event.pointerId);
     event.preventDefault();
@@ -1235,6 +1291,7 @@
     const dy = event.clientY - pointerDrag.y;
     rotorControl += dx * .012;
     drumSpinControl += dy * .012;
+    if (Math.abs(dy) > .5) pointerSpinDirection = Math.sign(dy);
     pointerDrag.x = event.clientX;
     pointerDrag.y = event.clientY;
     event.preventDefault();
